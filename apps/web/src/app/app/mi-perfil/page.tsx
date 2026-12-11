@@ -8,7 +8,7 @@ import { SubmitForReview } from './submit-review';
 export const metadata = { title: 'Mi perfil' };
 
 export default async function MyProfilePage() {
-  const { supabase, user, profile, isWoman } = await getMe();
+  const { supabase, user, profile } = await getMe();
   const [cities, interests, { data: mine }, { data: photos }] = await Promise.all([
     getCities(),
     getInterests(),
@@ -20,10 +20,11 @@ export default async function MyProfilePage() {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="font-display text-3xl">Mi perfil</h1>
-        <p className="muted text-sm">{isWoman ? 'Tu perfil se publica cuando completas la verificación y pasa la moderación.' : 'Así te verán las personas a quienes envíes solicitudes.'}</p>
+        <p className="kicker">Tu portada</p>
+        <h1 className="mt-1 font-display text-4xl">Mi perfil</h1>
+        <p className="muted mt-1 text-sm">Tu perfil aparece en las búsquedas cuando pasa la revisión del equipo. Tú decides qué mostrar.</p>
       </div>
-      {isWoman && <SubmitForReview status={profile.status} hasPrimary={(photos ?? []).some((p) => p.is_primary)} />}
+      {<SubmitForReview status={profile.status} hasPrimary={(photos ?? []).some((p) => p.is_primary)} />}
       <PhotoManager userId={user.id} photos={(photos ?? []).map((p) => ({ ...p, url: urls[p.storage_path] }))} />
       <ProfileEditor
         profile={profile}

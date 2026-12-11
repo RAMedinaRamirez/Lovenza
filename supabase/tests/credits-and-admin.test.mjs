@@ -10,12 +10,17 @@ async function approveWoman(db, admin, id) {
   await db.as(admin, `select public.admin_set_profile_status($1, 'approved')`, [id]);
 }
 
-test('no se aprueba a una mujer sin verificación de identidad', () =>
+test('si la configuración lo exige, no se aprueba a nadie sin verificación de identidad', () =>
   withTx(async (db) => {
     const admin = await db.createUser({ gender: 'man', name: 'Admin' });
     await db.makeAdmin(admin);
     const eva = await db.createUser({ gender: 'woman', name: 'Eva' });
+    const sam = await db.createUser({ gender: 'nonbinary', name: 'Sam' });
+    await db.sys(`update public.app_settings set value = '{"require_identity_for_approval": true}' where key = 'verification'`);
     assert.match(await db.asFails(admin, `select public.admin_set_profile_status($1, 'approved')`, [eva]), /identity_not_verified/);
+    assert.match(await db.asFails(admin, `select public.admin_set_profile_status($1, 'approved')`, [sam]), /identity_not_verified/);
+    await db.sys(`update public.app_settings set value = '{"require_identity_for_approval": false}' where key = 'verification'`);
+    await db.as(admin, `select public.admin_set_profile_status($1, 'approved')`, [sam]);
   }));
 
 test('bono de bienvenida y premios por referidas verificadas, sin duplicados', () =>

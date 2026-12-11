@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import { getMe } from '@/lib/me';
 import { Alert } from '@/components/form-bits';
 import { InstallPrompt } from '@/components/install-prompt';
@@ -15,8 +14,7 @@ const STATUS_TEXT: Record<string, string> = {
 };
 
 export default async function PanelPage() {
-  const { supabase, user, profile, isWoman } = await getMe();
-  if (!isWoman) redirect('/app/explorar');
+  const { supabase, user, profile } = await getMe();
   const [{ data: availability }, { data: shares }, { count: pending }, { data: wallet }] = await Promise.all([
     supabase.from('availability').select('status, visible_in_search, allow_location_updates, location_updated_at, public_cell').eq('user_id', user.id).single(),
     supabase.from('location_shares').select('id, viewer_id, expires_at').eq('owner_id', user.id).is('revoked_at', null).gt('expires_at', new Date().toISOString()),
@@ -30,8 +28,9 @@ export default async function PanelPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="muted">Hola, {profile.display_name}</p>
-        <h1 className="font-display text-3xl">Tu disponibilidad</h1>
+        <p className="kicker">Hola, {profile.display_name}</p>
+        <h1 className="mt-1 font-display text-4xl">Tu disponibilidad</h1>
+        <p className="muted mt-1 text-sm">Decide cuándo apareces en el mapa. Solo se muestra una zona aproximada.</p>
       </div>
       <InstallPrompt />
       {profile.status !== 'approved' && (
@@ -43,13 +42,13 @@ export default async function PanelPage() {
         shares={(shares ?? []).map((s) => ({ id: s.id, name: names[s.viewer_id] ?? 'Alguien', expiresAt: s.expires_at }))}
       />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Link href="/app/solicitudes" className="card flex items-center justify-between hover:border-brand-300">
-          <span><span className="muted block text-sm">Solicitudes pendientes</span><span className="text-2xl font-bold">{pending ?? 0}</span></span>
-          <span className="text-sm font-semibold text-brand-600">Revisar</span>
+        <Link href="/app/solicitudes" className="card flex items-center justify-between hover:border-brand-500">
+          <span><span className="label">Solicitudes pendientes</span><span className="font-display text-4xl">{pending ?? 0}</span></span>
+          <span className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-600 dark:text-brand-300">Revisar</span>
         </Link>
-        <Link href="/app/creditos" className="card flex items-center justify-between hover:border-brand-300">
-          <span><span className="muted block text-sm">Créditos promocionales</span><span className="text-2xl font-bold">{wallet?.balance ?? 0}</span></span>
-          <span className="text-sm font-semibold text-brand-600">Destacar perfil</span>
+        <Link href="/app/creditos" className="card flex items-center justify-between hover:border-brand-500">
+          <span><span className="label">Créditos promocionales</span><span className="font-display text-4xl">{wallet?.balance ?? 0}</span></span>
+          <span className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-600 dark:text-brand-300">Destacar perfil</span>
         </Link>
       </div>
     </div>

@@ -43,8 +43,10 @@ async function shot(page, name) {
 test('página principal, manifest e iconos de la PWA', async () => {
   const page = await newPage({ geo: false, mobile: true });
   await page.goto('/');
-  await assert.doesNotReject(page.getByRole('heading', { level: 1, name: 'Conexiones reales, cerca de ti' }).waitFor());
+  await assert.doesNotReject(page.getByRole('heading', { level: 1, name: /El arte de/ }).waitFor());
   await shot(page, '01-inicio-movil');
+  await page.getByRole('link', { name: 'Crear mi perfil' }).click();
+  await page.waitForURL(/\/registro$/);
   const manifest = await (await page.request.get('/manifest.webmanifest')).json();
   assert.equal(manifest.display, 'standalone');
   assert.equal((await page.request.get('/icons/512')).headers()['content-type'], 'image/png');
@@ -53,7 +55,8 @@ test('página principal, manifest e iconos de la PWA', async () => {
 
 test('el registro rechaza a menores de edad y exige los términos', async () => {
   const page = await newPage({ geo: false });
-  await page.goto('/registro/hombre');
+  await page.goto('/registro/hombre'); // ruta antigua: redirige al registro único
+  await page.waitForURL(/\/registro$/);
   await page.getByLabel('Nombre visible').fill('Test');
   await page.getByLabel('Fecha de nacimiento').fill('2015-01-01');
   await page.getByLabel('Correo electrónico').fill('menor@test.invalid');
@@ -61,6 +64,29 @@ test('el registro rechaza a menores de edad y exige los términos', async () => 
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
   await page.getByText('Debes ser mayor de 18 años').first().waitFor();
   await page.getByText('Debes aceptar los términos').waitFor();
+  await page.getByText('Elige cómo te identificas').waitFor();
+  await page.getByText('Elige al menos una opción').waitFor();
+  await page.context().close();
+});
+
+test('registro único: una persona no binaria crea su cuenta con lo que busca', async () => {
+  const page = await newPage({ geo: false });
+  await page.goto('/registro');
+  await page.getByText('No binarie', { exact: true }).click();
+  await page.getByLabel('Orientación (opcional)').selectOption('queer');
+  await page.getByText('Mujeres', { exact: true }).click();
+  await page.getByText('Personas no binarias', { exact: true }).click();
+  await page.getByText('Amistad', { exact: true }).click();
+  await page.getByText('Citas', { exact: true }).click();
+  await page.getByLabel('Nombre visible').fill('Ari');
+  await page.getByLabel('Fecha de nacimiento').fill('1995-05-05');
+  await page.getByLabel('Ciudad').selectOption({ label: 'Medellín' });
+  await page.getByLabel('Correo electrónico').fill(`ari.${Date.now()}@test.invalid`);
+  await page.getByLabel('Contraseña').fill('secreto12345');
+  await page.locator('input[name="terms"]').check();
+  await shot(page, '01b-registro');
+  await page.getByRole('button', { name: 'Crear cuenta' }).click();
+  await page.getByText('Revisa tu correo para confirmar la cuenta').waitFor();
   await page.context().close();
 });
 
@@ -80,7 +106,7 @@ test('flujo completo: explorar → solicitud → aceptar → chat → desactivar
   await andres.getByText(/personas? cerca de ti/).waitFor();
   // Los marcadores del mapa se dibujan aunque el proveedor de teselas no responda.
   await andres.getByRole('button', { name: 'Ver Valentina' }).waitFor();
-  await andres.getByRole('button', { name: 'Ver Valentina' }).click();
+  await andres.getByRole('button', { name: 'Ver Valentina' }).dispatchEvent('click'); // los pines pueden solaparse en la misma zona
   await andres.getByRole('link', { name: 'Ver perfil' }).waitFor();
   await shot(andres, '02-explorar-mapa');
   await andres.getByRole('button', { name: 'Listado' }).click();
@@ -104,7 +130,7 @@ test('flujo completo: explorar → solicitud → aceptar → chat → desactivar
 
   const valentina = await newPage();
   await login(valentina, 'valentina');
-  assert.match(valentina.url(), /\/app\/panel/);
+  assert.match(valentina.url(), /\/app\/explorar/); // mismo inicio para todas las personas
   await valentina.getByRole('link', { name: /Solicitudes/ }).first().click();
   await valentina.getByText('“Hola Valentina, ¿un café?”').waitFor();
   await shot(valentina, '05-solicitudes');
@@ -136,6 +162,30 @@ test('flujo completo: explorar → solicitud → aceptar → chat → desactivar
 
   await andres.context().close();
   await valentina.context().close();
+});
+
+test('filtros inclusivos: Sam (no binarie) ve perfiles diversos y filtra por lo que busca cada persona', async () => {
+  const sam = await newPage();
+  await login(sam, 'sam');
+  await sam.goto('/app/explorar');
+  await sam.getByRole('button', { name: 'Listado' }).click();
+  await sam.getByText(/\d+ personas? cerca de ti/).waitFor();
+  await sam.getByRole('button', { name: 'Más filtros' }).click();
+  await sam.getByLabel('Solo personas que también quieren conocer a alguien como yo').uncheck();
+  await sam.getByRole('group', { name: 'Mostrar' }).getByRole('button', { name: 'Todas las personas' }).click();
+  await sam.waitForTimeout(800);
+  const all = await sam.locator('main ul > li').count();
+  assert.ok(all >= 3, `esperaba varios perfiles, hubo ${all}`);
+  await shot(sam, '06b-explorar-filtros');
+  await sam.getByRole('group', { name: 'Mostrar' }).getByRole('button', { name: 'Mujeres trans' }).click();
+  await sam.waitForTimeout(800);
+  await sam.getByRole('link', { name: /Luciana, \d+/ }).waitFor();
+  assert.equal(await sam.getByRole('link', { name: /Andrés, \d+/ }).count(), 0);
+  await sam.getByRole('link', { name: /Luciana, \d+/ }).click();
+  await sam.getByRole('heading', { name: /Luciana, \d+/ }).waitFor();
+  await sam.getByText(/Mujer trans/).first().waitFor();
+  await shot(sam, '06c-perfil');
+  await sam.context().close();
 });
 
 test('administración: aprobar perfil, ajustar créditos y auditoría; usuarios normales no entran', async () => {

@@ -6,7 +6,7 @@ const MESSAGES: Record<ApiErrorCode, Record<Locale, string>> = {
   forbidden: { es: 'No tienes permiso para esta acción.', en: 'You are not allowed to do this.', pt: 'Você não tem permissão.' },
   forbidden_field_change: { es: 'Ese dato no se puede modificar.', en: 'That field cannot be changed.', pt: 'Esse campo não pode ser alterado.' },
   must_be_adult: { es: 'Debes ser mayor de 18 años.', en: 'You must be 18 or older.', pt: 'Você deve ter 18 anos ou mais.' },
-  gender_required: { es: 'Elige cómo quieres registrarte.', en: 'Choose how you want to sign up.', pt: 'Escolha como deseja se cadastrar.' },
+  gender_required: { es: 'Elige cómo te identificas.', en: 'Choose how you identify.', pt: 'Escolha como você se identifica.' },
   invalid_coordinates: { es: 'Ubicación no válida.', en: 'Invalid location.', pt: 'Localização inválida.' },
   implausible_location_jump: { es: 'Detectamos un cambio de ubicación imposible. Inténtalo más tarde.', en: 'Location change looks impossible. Try later.', pt: 'Mudança de localização impossível. Tente mais tarde.' },
   location_required: { es: 'Activa tu ubicación para buscar cerca de ti.', en: 'Enable location to search nearby.', pt: 'Ative sua localização para buscar por perto.' },
@@ -30,7 +30,7 @@ const MESSAGES: Record<ApiErrorCode, Record<Locale, string>> = {
   primary_photo_required: { es: 'Sube una foto principal antes de enviar tu perfil.', en: 'Upload a main photo first.', pt: 'Envie uma foto principal primeiro.' },
   identity_not_verified: { es: 'La identidad no está verificada.', en: 'Identity is not verified.', pt: 'Identidade não verificada.' },
   invalid_storage_path: { es: 'Archivo no válido.', en: 'Invalid file.', pt: 'Arquivo inválido.' },
-  availability_only_for_women: { es: 'Esta función es solo para perfiles de mujeres.', en: 'This feature is for women profiles only.', pt: 'Recurso apenas para perfis femininos.' },
+  request_already_received: { es: 'Esta persona ya te envió una solicitud. Revísala en Solicitudes.', en: 'This person already sent you a request. Check Requests.', pt: 'Esta pessoa já enviou uma solicitação. Veja em Solicitações.' },
 };
 
 const GENERIC: Record<Locale, string> = {

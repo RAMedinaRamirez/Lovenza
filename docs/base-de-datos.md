@@ -42,7 +42,7 @@ bloqueos), lo que permite usar Supabase Realtime en el chat.
 
 ## Reglas de créditos (configurables en `app_settings.credits`)
 
-- Primeras 100 mujeres aprobadas: 500 créditos.
+- Primeras 100 personas aprobadas: 500 créditos.
 - Cada referida verificada: 100 créditos. Hitos: 5 referidas → +500; 10 referidas → +1.500.
 - Destacar perfil: 50 créditos por hora.
 - Sin valor monetario, no retirables ni transferibles. Cada premio se otorga una sola vez.

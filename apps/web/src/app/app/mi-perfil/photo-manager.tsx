@@ -60,7 +60,7 @@ export function PhotoManager({ userId, photos }: { userId: string; photos: Photo
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {photos.map((p) => (
           <li key={p.id} className="card flex flex-col gap-2 p-2">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-ink-50 dark:bg-ink-700">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-ink-50 dark:bg-ink-700">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {p.url && <img src={p.url} alt="" className="h-full w-full object-cover" />}
               {p.is_primary && <span className="absolute left-2 top-2 rounded-full bg-brand-600 px-2 py-0.5 text-xs font-bold text-white">Principal</span>}

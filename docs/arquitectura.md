@@ -22,8 +22,8 @@ funciones `security definer`). Ocultar un botón nunca es una medida de segurida
 | Datos privados separados (`profile_private`, `locations_private`) | Una consulta pública a `profiles` no puede filtrar fecha de nacimiento, teléfono ni coordenadas, ni por error. |
 | Geohash de precisión 5 (~5 km) | Zona pública agregada; configurable en `app_settings.search.grid_precision`. |
 | Origen de búsqueda tomado del servidor | Evita la triangulación con coordenadas falsas (ver privacidad-ubicacion.md). |
-| Perfiles de mujeres en borrador hasta verificación + moderación | Requisito del producto: no aparecen públicamente sin verificación de identidad. |
-| Hombres aprobados al registrarse, teléfono verificado para contactar | Registro sencillo y gratuito; la verificación SMS frena cuentas automatizadas. |
+| Perfiles inclusivos: mismo perfil para todas las identidades (`gender_identity`), con orientación opcional, "quiero conocer a" e "interés mutuo" por defecto en la búsqueda | Nadie queda en una categoría aparte; cada persona controla quién la ve y quién puede escribirle. |
+| Todos los perfiles empiezan en borrador y pasan moderación; la verificación de identidad y la de teléfono son ajustes (`verification`, `messaging`) | Se pueden endurecer al lanzar sin cambiar código. |
 | Créditos con historial inmutable y premios con índice único | Antifraude: un premio no puede cobrarse dos veces. |
 | Módulo de pagos desactivado por configuración | Hasta validar el modelo con Apple, Google y el proveedor de pagos. |
 | `search_path = pg_catalog, extensions` en funciones | Evita secuestro de `search_path` y permite usar PostGIS (Supabase lo instala en `extensions`). |

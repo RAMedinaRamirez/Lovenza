@@ -4,8 +4,9 @@ Usa la misma base de datos de Supabase que la web, con las mismas reglas de segu
 
 ## Pantallas
 - Ingreso (las cuentas se crean en la web).
-- Hombres: **Explorar** (listado y mapa por zonas aproximadas de ~5 km, filtros de distancia y "disponibles ahora"), perfil y solicitud de contacto.
-- Mujeres: **Mi panel** (disponible ahora / más tarde / desactivar / ocultarme), solicitudes con aceptar y rechazar.
+- Las mismas pestañas para todas las personas (mujeres, hombres, personas trans, no binarias y otras identidades).
+- **Explorar**: listado y mapa por zonas aproximadas de ~5 km, filtros por lo que busca cada persona (pareja, citas, casual, amistad…), identidad, distancia y "disponibles ahora"; perfil y solicitud de contacto.
+- **Mi panel** (disponible ahora / más tarde / desactivar / ocultarme) y **Solicitudes** recibidas (aceptar o rechazar) y enviadas (cancelar).
 - Ambos: **Chats** en tiempo real, **Cuenta** (enlaces a la web para editar perfil, fotos, créditos y privacidad).
 
 ## Probar en tu celular con Expo Go

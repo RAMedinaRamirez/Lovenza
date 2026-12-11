@@ -4,40 +4,50 @@
 
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
-  --color-brand-50: #fdf2f5;
-  --color-brand-100: #fbe4eb;
-  --color-brand-300: #f09bb4;
-  --color-brand-500: #c8325f;
-  --color-brand-600: #a8244d;
-  --color-brand-700: #861c3d;
-  --color-brand-900: #3e0c1c;
-  --color-gold-400: #d9b26f;
-  --color-ink-50: #f7f7f8;
-  --color-ink-100: #ededf0;
-  --color-ink-300: #b9bac3;
-  --color-ink-500: #5a5c6a;
-  --color-ink-700: #30323d;
-  --color-ink-800: #1d1e26;
-  --color-ink-900: #121218;
+  --font-display: var(--font-bodoni), 'Didot', 'Bodoni 72', Georgia, serif;
+  /* Dorado (acento). 600/700 cumplen contraste AA como texto sobre blanco. */
+  --color-brand-50: #fbf8f1;
+  --color-brand-100: #f3ead4;
+  --color-brand-300: #e3c98b;
+  --color-brand-500: #c9a24a;
+  --color-brand-600: #8a6a1f;
+  --color-brand-700: #6c5217;
+  --color-brand-900: #2b220c;
+  --color-gold-400: #d8b76a;
+  /* Negro y grises cálidos */
+  --color-ink-50: #f6f5f2;
+  --color-ink-100: #e7e5df;
+  --color-ink-300: #b4b0a6;
+  --color-ink-500: #6a675f;
+  --color-ink-700: #36342f;
+  --color-ink-800: #1b1a18;
+  --color-ink-900: #0c0c0b;
   --color-ok: #1fa971;
   --color-ok-text: #13734d;
-  --color-soon: #e8a33d;
-  --radius-card: 1.5rem;
+  --color-soon: #c9a24a;
+  --color-danger: #b3261e;
+  --radius-card: 0.25rem;
 }
 
 html { -webkit-tap-highlight-color: transparent; }
 body { @apply bg-white text-ink-900 antialiased dark:bg-ink-900 dark:text-ink-50; }
+::selection { background: #e3c98b; color: #0c0c0b; }
 
-@utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-60; }
-@utility btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700; }
-@utility btn-secondary { @apply btn border border-ink-100 bg-white text-ink-900 hover:bg-ink-50 dark:border-ink-700 dark:bg-ink-800 dark:text-ink-50 dark:hover:bg-ink-700; }
-@utility btn-ghost { @apply btn text-ink-700 hover:bg-ink-50 dark:text-ink-100 dark:hover:bg-ink-800; }
-@utility card { @apply rounded-(--radius-card) border border-ink-100 bg-white p-5 shadow-sm dark:border-ink-700 dark:bg-ink-800; }
-@utility input { @apply block min-h-11 w-full rounded-xl border border-ink-100 bg-white px-3.5 text-base text-ink-900 placeholder:text-ink-300 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 dark:border-ink-700 dark:bg-ink-800 dark:text-ink-50 dark:focus:ring-brand-900; }
-@utility label { @apply mb-1.5 block text-sm font-medium text-ink-700 dark:text-ink-100; }
-@utility chip { @apply inline-flex min-h-9 items-center rounded-full border border-ink-100 bg-white px-3.5 text-sm text-ink-700 transition dark:border-ink-700 dark:bg-ink-800 dark:text-ink-100; }
-@utility chip-active { @apply border-brand-600 bg-brand-600 text-white dark:border-brand-500 dark:bg-brand-600 dark:text-white; }
+@utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-none px-6 text-xs font-semibold uppercase tracking-[0.18em] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50; }
+@utility btn-primary { @apply btn bg-ink-900 text-white hover:bg-brand-600 dark:bg-brand-500 dark:text-ink-900 dark:hover:bg-brand-300; }
+@utility btn-secondary { @apply btn border border-ink-900 bg-transparent text-ink-900 hover:bg-ink-900 hover:text-white dark:border-brand-500 dark:text-brand-300 dark:hover:bg-brand-500 dark:hover:text-ink-900; }
+@utility btn-ghost { @apply btn text-ink-700 hover:text-brand-600 dark:text-ink-100 dark:hover:text-brand-300; }
+@utility btn-gold { @apply btn bg-brand-500 text-ink-900 hover:bg-brand-300; }
+@utility card { @apply rounded-(--radius-card) border border-ink-100 bg-white p-5 dark:border-ink-700 dark:bg-ink-800; }
+@utility input { @apply block min-h-11 w-full rounded-none border-0 border-b border-ink-300 bg-transparent px-0.5 text-base text-ink-900 placeholder:text-ink-300 focus:border-brand-500 focus:outline-none focus:ring-0 dark:border-ink-500 dark:text-ink-50; }
+@utility label { @apply mb-1 block text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-500 dark:text-ink-300; }
+@utility chip { @apply inline-flex min-h-9 items-center rounded-full border border-ink-100 bg-white px-3.5 text-sm text-ink-700 transition hover:border-ink-900 dark:border-ink-700 dark:bg-ink-800 dark:text-ink-100 dark:hover:border-brand-500; }
+@utility chip-active { @apply border-ink-900 bg-ink-900 text-brand-300 dark:border-brand-500 dark:bg-brand-500 dark:text-ink-900; }
 @utility muted { @apply text-ink-500 dark:text-ink-300; }
+@utility kicker { @apply text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-600 dark:text-brand-300; }
+@utility rule { @apply h-px w-full bg-ink-900/90 dark:bg-brand-500/60; }
+
+select.input { @apply cursor-pointer; }
+.dark select.input option { background: #1b1a18; }
 
 .maplibregl-ctrl-attrib { font-size: 10px; }

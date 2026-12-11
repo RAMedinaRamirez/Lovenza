@@ -13,6 +13,7 @@ export default async function ExplorePage() {
       defaultCityId={profile.city_id}
       radii={settings.search?.allowed_radii_km ?? [5, 10, 25, 50, 100]}
       defaultRadius={settings.search?.default_radius_km ?? 10}
+      myInterestedIn={profile.interested_in ?? []}
     />
   );
 }

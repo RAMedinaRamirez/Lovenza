@@ -22,7 +22,6 @@ export const getMe = cache(async () => {
     supabase,
     user,
     profile,
-    isWoman: profile.gender === 'woman',
     isStaff: (roles ?? []).length > 0,
     phoneVerified: Boolean(user.phone_confirmed_at),
   };

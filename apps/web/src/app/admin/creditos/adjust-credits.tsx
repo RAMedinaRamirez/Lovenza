@@ -18,7 +18,7 @@ export function AdjustCredits({ userId, name, balance }: { userId: string; name:
     else { setMsg({ ok: true, text: 'Ajuste aplicado.' }); setReason(''); router.refresh(); }
   }
   return (
-    <form onSubmit={submit} className="flex flex-wrap items-end gap-2 rounded-xl bg-ink-50 p-3 dark:bg-ink-800">
+    <form onSubmit={submit} className="flex flex-wrap items-end gap-2 rounded-sm bg-ink-50 p-3 dark:bg-ink-800">
       <div className="min-w-40 flex-1"><div className="font-semibold">{name}</div><div className="muted text-sm">Saldo: {balance}</div></div>
       <label className="flex flex-col text-xs">Cantidad (+/-)
         <input type="number" className="input h-10 w-28" value={amount} onChange={(e) => setAmount(Number(e.target.value))} />

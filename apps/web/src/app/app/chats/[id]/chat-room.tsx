@@ -13,8 +13,8 @@ import { ReportButton } from '@/components/report-dialog';
 type Msg = { id: string; sender_id: string; body: string | null; photo_path: string | null; moderation_status: string; created_at: string };
 type Share = { id: string; expires_at: string } | null;
 
-export function ChatRoom({ conversationId, me, isWoman, closed, other, initialMessages, incomingShare, outgoingShare }: {
-  conversationId: string; me: string; isWoman: boolean; closed: boolean;
+export function ChatRoom({ conversationId, me, closed, other, initialMessages, incomingShare, outgoingShare }: {
+  conversationId: string; me: string; closed: boolean;
   other: { id: string; name: string; photoUrl?: string };
   initialMessages: Msg[]; incomingShare: Share; outgoingShare: Share;
 }) {
@@ -120,7 +120,7 @@ export function ChatRoom({ conversationId, me, isWoman, closed, other, initialMe
         {!closed && <button type="button" className="btn-ghost" onClick={closeConversation}>Cerrar</button>}
       </header>
 
-      {isWoman && !closed && (
+      {!closed && (
         <div className="card flex flex-wrap items-center gap-2 p-3 text-sm">
           {outgoingShare ? (
             <>
@@ -153,7 +153,7 @@ export function ChatRoom({ conversationId, me, isWoman, closed, other, initialMe
           const mine = m.sender_id === me;
           return (
             <li key={m.id} className={`flex max-w-[80%] flex-col ${mine ? 'self-end items-end' : 'self-start items-start'}`}>
-              <div className={`rounded-2xl px-3.5 py-2 ${mine ? 'rounded-br-md bg-brand-600 text-white' : 'rounded-bl-md bg-ink-50 dark:bg-ink-700'}`}>
+              <div className={`rounded-2xl px-3.5 py-2 ${mine ? 'rounded-br-md bg-ink-900 text-white dark:bg-brand-500 dark:text-ink-900' : 'rounded-bl-md bg-ink-50 dark:bg-ink-700'}`}>
                 {m.body}
                 {m.photo_path && (photoUrls[m.photo_path]
                   // eslint-disable-next-line @next/next/no-img-element

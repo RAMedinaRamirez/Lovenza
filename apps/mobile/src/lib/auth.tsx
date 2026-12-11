@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 
-type Me = { id: string; display_name: string; gender: 'woman' | 'man'; status: string } | null;
+type Me = { id: string; display_name: string; gender: string; status: string } | null;
 type Ctx = { session: Session | null; me: Me; loading: boolean; reload: () => Promise<void> };
 const AuthContext = createContext<Ctx>({ session: null, me: null, loading: true, reload: async () => {} });
 

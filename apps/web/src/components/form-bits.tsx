@@ -12,13 +12,13 @@ export function Field({ label, name, error, hint, children }: { label: string; n
       <label htmlFor={name} className="label">{label}</label>
       {children}
       {hint && !error && <p className="muted mt-1 text-xs">{hint}</p>}
-      {error && <p id={`${name}-error`} className="mt-1 text-sm text-brand-600" role="alert">{error}</p>}
+      {error && <p id={`${name}-error`} className="mt-1 text-sm text-danger dark:text-red-300" role="alert">{error}</p>}
     </div>
   );
 }
 
 export function Alert({ kind = 'error', children }: { kind?: 'error' | 'ok' | 'info'; children: React.ReactNode }) {
-  const cls = kind === 'error' ? 'bg-brand-50 text-brand-700 dark:bg-brand-900 dark:text-brand-100'
-    : kind === 'ok' ? 'bg-ok/10 text-ok-text dark:text-ok' : 'bg-ink-50 text-ink-700 dark:bg-ink-800 dark:text-ink-100';
-  return <div role={kind === 'error' ? 'alert' : 'status'} className={`rounded-xl px-4 py-3 text-sm ${cls}`}>{children}</div>;
+  const cls = kind === 'error' ? 'border-l-2 border-danger bg-red-50 text-danger dark:bg-red-950/40 dark:text-red-200'
+    : kind === 'ok' ? 'border-l-2 border-ok bg-ok/10 text-ok-text dark:text-ok' : 'border-l-2 border-brand-500 bg-ink-50 text-ink-700 dark:bg-ink-800 dark:text-ink-100';
+  return <div role={kind === 'error' ? 'alert' : 'status'} className={`px-4 py-3 text-sm ${cls}`}>{children}</div>;
 }

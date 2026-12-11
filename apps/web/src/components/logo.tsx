@@ -6,13 +6,13 @@ export function Logo({ name, logoUrl, href = '/' }: { name: string; logoUrl?: st
     <Link href={href} className="flex items-center gap-2" aria-label={`${name}, inicio`}>
       {logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={logoUrl} alt="" className="h-8 w-8 rounded-xl" />
+        <img src={logoUrl} alt="" className="h-8 w-8" />
       ) : (
-        <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-600 font-display text-lg text-white">
+        <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center border border-brand-500 font-display text-lg italic text-brand-600 dark:text-brand-300">
           {name.slice(0, 1)}
         </span>
       )}
-      <span className="font-display text-xl text-brand-600 dark:text-brand-300">{name}</span>
+      <span className="font-display text-2xl uppercase tracking-[0.12em] text-ink-900 dark:text-white">{name}</span>
     </Link>
   );
 }

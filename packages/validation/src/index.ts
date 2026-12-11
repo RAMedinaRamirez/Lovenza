@@ -35,38 +35,30 @@ export const password = z
 const displayName = z.string().trim().min(2, 'Mínimo 2 caracteres').max(40);
 
 export const languages = z.array(z.enum(['es', 'en', 'pt', 'fr', 'it', 'de'])).max(6);
+export const genderIdentity = z.enum(['woman', 'man', 'trans_woman', 'trans_man', 'nonbinary', 'other'], {
+  errorMap: () => ({ message: 'Elige cómo te identificas' }),
+});
+export const sexualOrientation = z.enum(['heterosexual', 'gay', 'lesbian', 'bisexual', 'pansexual', 'queer', 'asexual', 'other']);
 export const lookingFor = z
-  .array(z.enum(['friendship', 'dating', 'relationship', 'social_events', 'travel_companion']))
+  .array(z.enum(['relationship', 'dating', 'casual', 'friendship', 'social_events', 'travel_companion']))
   .min(1, 'Elige al menos una opción');
 
-export const womanSignupSchema = z.object({
-  gender: z.literal('woman'),
-  display_name: displayName,
-  birth_date: birthDate,
-  email: z.string().email('Correo no válido'),
-  phone: phoneE164,
-  country_code: z.string().length(2),
-  city_id: z.number().int().positive(),
-  password,
-  bio: z.string().max(600).optional(),
-  languages: languages.default(['es']),
+/** Registro único para cualquier persona adulta. */
+export const signupSchema = z.object({
+  gender: genderIdentity,
+  orientation: sexualOrientation.optional(),
+  interested_in: z.array(genderIdentity).max(6).default([]),
   looking_for: lookingFor,
-  interests: z.array(z.string()).max(10).default([]),
-  referral_code: z.string().regex(/^[A-Z0-9]{6,12}$/).optional(),
-  terms_accepted: z.literal(true, { errorMap: () => ({ message: 'Debes aceptar los términos' }) }),
-});
-
-export const manSignupSchema = z.object({
-  gender: z.literal('man'),
   display_name: displayName,
   birth_date: birthDate,
   email: z.string().email('Correo no válido'),
   phone: phoneE164.optional(),
+  country_code: z.string().length(2).default('CO'),
+  city_id: z.number({ invalid_type_error: 'Elige tu ciudad' }).int().positive('Elige tu ciudad'),
   password,
+  referral_code: z.string().regex(/^[A-Z0-9]{6,12}$/).optional(),
   terms_accepted: z.literal(true, { errorMap: () => ({ message: 'Debes aceptar los términos' }) }),
 });
-
-export const signupSchema = z.discriminatedUnion('gender', [womanSignupSchema, manSignupSchema]);
 export type SignupInput = z.infer<typeof signupSchema>;
 
 export const searchFiltersSchema = z.object({

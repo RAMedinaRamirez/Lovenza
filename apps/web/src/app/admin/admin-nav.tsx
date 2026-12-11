@@ -20,7 +20,7 @@ export function AdminNav({ isAdmin }: { isAdmin: boolean }) {
     <nav aria-label="Administración" className="flex gap-1 overflow-x-auto md:w-52 md:shrink-0 md:flex-col">
       {items.map((i) => (
         <Link key={i.href} href={i.href} aria-current={active(i.href) ? 'page' : undefined}
-          className={`whitespace-nowrap rounded-xl px-3 py-2.5 text-sm ${active(i.href) ? 'bg-brand-50 font-semibold text-brand-700 dark:bg-brand-900 dark:text-brand-100' : 'text-ink-700 hover:bg-ink-50 dark:text-ink-100 dark:hover:bg-ink-800'}`}>
+          className={`whitespace-nowrap rounded-sm px-3 py-2.5 text-sm ${active(i.href) ? 'bg-brand-50 font-semibold text-brand-700 dark:bg-brand-900 dark:text-brand-100' : 'text-ink-700 hover:bg-ink-50 dark:text-ink-100 dark:hover:bg-ink-800'}`}>
           {i.label}
         </Link>
       ))}

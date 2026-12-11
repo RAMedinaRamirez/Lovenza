@@ -15,7 +15,7 @@ export function ProsePage({ title, children }: { title: string; children: React.
 
 export function DraftNotice() {
   return (
-    <p className="rounded-2xl bg-soon/15 p-4 text-sm">
+    <p className="rounded-sm bg-soon/15 p-4 text-sm">
       Borrador para la demostración. Debe revisarlo un abogado en Colombia (Ley 1581 de 2012 y normas de comercio electrónico) antes de publicar.
     </p>
   );

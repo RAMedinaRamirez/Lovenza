@@ -10,17 +10,16 @@ export const metadata = { title: 'Solicitudes' };
 const STATUS: Record<string, string> = { pending: 'Pendiente', accepted: 'Aceptada', rejected: 'Rechazada', cancelled: 'Cancelada', blocked: 'Bloqueada' };
 
 export default async function RequestsPage() {
-  const { supabase, user, isWoman } = await getMe();
-  const column = isWoman ? 'recipient_id' : 'sender_id';
-  const other = isWoman ? 'sender_id' : 'recipient_id';
+  const { supabase, user } = await getMe();
   const { data: requests } = await supabase
     .from('contact_requests')
     .select('id, sender_id, recipient_id, message, status, created_at')
-    .eq(column, user.id)
+    .or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`)
     .order('created_at', { ascending: false })
     .limit(100);
 
-  const ids = [...new Set((requests ?? []).map((r) => r[other] as string))];
+  const otherOf = (r: { sender_id: string; recipient_id: string }) => (r.sender_id === user.id ? r.recipient_id : r.sender_id);
+  const ids = [...new Set((requests ?? []).map(otherOf))];
   const [{ data: people }, { data: photos }, { data: convs }] = await Promise.all([
     ids.length ? supabase.from('profiles').select('id, display_name').in('id', ids) : Promise.resolve({ data: [] as { id: string; display_name: string }[] }),
     ids.length ? supabase.from('profile_photos').select('user_id, storage_path').in('user_id', ids).eq('is_primary', true).eq('moderation_status', 'approved') : Promise.resolve({ data: [] as { user_id: string; storage_path: string }[] }),
@@ -31,52 +30,62 @@ export default async function RequestsPage() {
   const photoOf = Object.fromEntries((photos ?? []).map((p) => [p.user_id, urls[p.storage_path]]));
   const convOf = Object.fromEntries((convs ?? []).map((c) => [c.request_id, c.id]));
 
-  const pending = (requests ?? []).filter((r) => r.status === 'pending');
+  const received = (requests ?? []).filter((r) => r.status === 'pending' && r.recipient_id === user.id);
+  const sent = (requests ?? []).filter((r) => r.status === 'pending' && r.sender_id === user.id);
   const rest = (requests ?? []).filter((r) => r.status !== 'pending');
 
+  const card = (r: NonNullable<typeof requests>[number], mode: 'respond' | 'cancel') => {
+    const pid = otherOf(r);
+    return (
+      <div key={r.id} className="card flex flex-col gap-3 sm:flex-row sm:items-center">
+        <Link href={`/app/perfil/${pid}`} className="flex flex-1 items-center gap-3">
+          <Avatar name={byId[pid] ?? '?'} url={photoOf[pid]} size={56} />
+          <span className="min-w-0">
+            <span className="block font-display text-xl">{byId[pid] ?? 'Perfil'}</span>
+            {r.message && <span className="muted block text-sm italic">“{r.message}”</span>}
+            <span className="muted block text-xs uppercase tracking-[0.16em]">{formatDate(r.created_at)}</span>
+          </span>
+        </Link>
+        <RequestButtons requestId={r.id} mode={mode} senderId={pid} />
+      </div>
+    );
+  };
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div>
-        <h1 className="font-display text-3xl">Solicitudes</h1>
-        <p className="muted text-sm">{isWoman ? 'Tú decides quién puede escribirte.' : 'Las solicitudes que has enviado.'}</p>
+        <p className="kicker">Conexiones</p>
+        <h1 className="mt-1 font-display text-4xl">Solicitudes</h1>
+        <p className="muted mt-1 text-sm">Tú decides quién puede escribirte. El chat se abre solo cuando ambas personas quieren.</p>
       </div>
       {!requests?.length && (
         <div className="card text-center">
-          <p className="font-semibold">{isWoman ? 'Aún no tienes solicitudes.' : 'Aún no has enviado solicitudes.'}</p>
-          {!isWoman && <Link href="/app/explorar" className="btn-primary mt-4">Explorar perfiles</Link>}
+          <p className="font-display text-xl">Aún no tienes solicitudes.</p>
+          <Link href="/app/explorar" className="btn-primary mt-4">Explorar perfiles</Link>
         </div>
       )}
-      {!!pending.length && (
-        <section className="flex flex-col gap-3" aria-label="Pendientes">
-          <h2 className="font-semibold">Pendientes ({pending.length})</h2>
-          {pending.map((r) => {
-            const pid = r[other] as string;
-            return (
-              <div key={r.id} className="card flex flex-col gap-3 sm:flex-row sm:items-center">
-                <Link href={`/app/perfil/${pid}`} className="flex flex-1 items-center gap-3">
-                  <Avatar name={byId[pid] ?? '?'} url={photoOf[pid]} size={56} />
-                  <span className="min-w-0">
-                    <span className="block font-semibold">{byId[pid] ?? 'Perfil'}</span>
-                    {r.message && <span className="muted block text-sm">“{r.message}”</span>}
-                    <span className="muted block text-xs">{formatDate(r.created_at)}</span>
-                  </span>
-                </Link>
-                <RequestButtons requestId={r.id} mode={isWoman ? 'respond' : 'cancel'} senderId={pid} />
-              </div>
-            );
-          })}
+      {!!received.length && (
+        <section className="flex flex-col gap-3" aria-label="Recibidas">
+          <h2 className="kicker text-ink-900 dark:text-ink-100">Recibidas ({received.length})</h2>
+          {received.map((r) => card(r, 'respond'))}
+        </section>
+      )}
+      {!!sent.length && (
+        <section className="flex flex-col gap-3" aria-label="Enviadas">
+          <h2 className="kicker text-ink-900 dark:text-ink-100">Enviadas ({sent.length})</h2>
+          {sent.map((r) => card(r, 'cancel'))}
         </section>
       )}
       {!!rest.length && (
         <section className="flex flex-col gap-3" aria-label="Historial">
-          <h2 className="font-semibold">Historial</h2>
+          <h2 className="kicker text-ink-900 dark:text-ink-100">Historial</h2>
           {rest.map((r) => {
-            const pid = r[other] as string;
+            const pid = otherOf(r);
             return (
               <div key={r.id} className="card flex items-center gap-3 p-4">
                 <Avatar name={byId[pid] ?? '?'} url={photoOf[pid]} size={44} />
                 <span className="flex-1 font-medium">{byId[pid] ?? 'Perfil no disponible'}</span>
-                <span className="muted text-sm">{STATUS[r.status]}</span>
+                <span className="muted text-xs uppercase tracking-[0.16em]">{r.sender_id === user.id ? 'Enviada · ' : 'Recibida · '}{STATUS[r.status]}</span>
                 {convOf[r.id] && r.status === 'accepted' && <Link href={`/app/chats/${convOf[r.id]}`} className="btn-primary">Abrir chat</Link>}
               </div>
             );

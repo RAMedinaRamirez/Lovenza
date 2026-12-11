@@ -4,7 +4,7 @@ export function Avatar({ name, url, size = 48, ring }: { name: string; url?: str
   return url ? (
     <img src={url} alt="" width={size} height={size} className={`shrink-0 rounded-full object-cover ${ringCls}`} style={{ width: size, height: size }} />
   ) : (
-    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-display text-brand-700 ${ringCls}`} style={{ width: size, height: size, fontSize: size * 0.42 }}>
+    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full bg-ink-900 font-display italic text-brand-300 ${ringCls}`} style={{ width: size, height: size, fontSize: size * 0.42 }}>
       {name.slice(0, 1).toUpperCase()}
     </span>
   );

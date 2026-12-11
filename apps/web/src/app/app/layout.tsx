@@ -9,7 +9,7 @@ import { AppNav } from './app-nav';
 export const dynamic = 'force-dynamic';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const [{ supabase, user, isWoman, isStaff }, brand] = await Promise.all([getMe(), getBrand()]);
+  const [{ supabase, user, isStaff }, brand] = await Promise.all([getMe(), getBrand()]);
   const [{ count: pending }, { data: members }] = await Promise.all([
     supabase.from('contact_requests').select('id', { count: 'exact', head: true }).eq('recipient_id', user.id).eq('status', 'pending'),
     supabase.from('conversation_members').select('conversation_id, last_read_at, conversations(last_message_at, closed_at)').eq('user_id', user.id),
@@ -32,7 +32,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       </header>
       <div className="mx-auto flex w-full max-w-6xl flex-1 gap-8 px-4 pb-24 pt-4 sm:px-6 md:pb-10">
-        <AppNav isWoman={isWoman} pendingRequests={pending ?? 0} unread={unread} />
+        <AppNav pendingRequests={pending ?? 0} unread={unread} />
         <main className="min-w-0 flex-1">{children}</main>
       </div>
     </div>

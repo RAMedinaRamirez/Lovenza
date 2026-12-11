@@ -6,5 +6,5 @@ export default function Index() {
   const { session, me, loading } = useAuth();
   if (loading || (session && !me)) return <Loading />;
   if (!session) return <Redirect href="/ingresar" />;
-  return <Redirect href={me?.gender === 'woman' ? '/panel' : '/explorar'} />;
+  return <Redirect href="/explorar" />;
 }

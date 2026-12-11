@@ -7,7 +7,7 @@ import { Avatar } from '@/components/avatar';
 export const metadata = { title: 'Chats' };
 
 export default async function ChatsPage() {
-  const { supabase, user, isWoman } = await getMe();
+  const { supabase, user } = await getMe();
   const { data: mine } = await supabase
     .from('conversation_members')
     .select('conversation_id, last_read_at, conversations(id, last_message_at, closed_at, created_at)')
@@ -41,7 +41,7 @@ export default async function ChatsPage() {
       {!rows.length ? (
         <div className="card text-center">
           <p className="font-semibold">Todavía no tienes conversaciones.</p>
-          <p className="muted mt-1 text-sm">{isWoman ? 'Cuando aceptes una solicitud se abrirá un chat aquí.' : 'Cuando una persona acepte tu solicitud podrás escribirle aquí.'}</p>
+          <p className="muted mt-1 text-sm">Cuando una solicitud sea aceptada, el chat aparecerá aquí.</p>
         </div>
       ) : (
         <ul className="flex flex-col gap-2">

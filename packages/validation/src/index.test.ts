@@ -14,11 +14,13 @@ test('teléfonos colombianos', () => {
 });
 
 test('registro: rechaza menores y exige aceptar términos', () => {
-  const base = { gender: 'man', display_name: 'Luis', email: 'l@x.co', password: 'secreto1234', terms_accepted: true };
+  const base = { gender: 'nonbinary', display_name: 'Sam', email: 'l@x.co', password: 'secreto1234', terms_accepted: true, looking_for: ['dating'], city_id: 1 };
   assert.ok(signupSchema.safeParse({ ...base, birth_date: '1990-01-01' }).success);
   const minor = new Date(Date.now() - 17 * 365.25 * 864e5).toISOString().slice(0, 10);
   assert.ok(!signupSchema.safeParse({ ...base, birth_date: minor }).success);
   assert.ok(!signupSchema.safeParse({ ...base, birth_date: '1990-01-01', terms_accepted: false }).success);
+  assert.ok(!signupSchema.safeParse({ ...base, birth_date: '1990-01-01', gender: 'x' }).success);
+  assert.ok(signupSchema.safeParse({ ...base, birth_date: '1990-01-01', gender: 'trans_man', interested_in: ['man', 'nonbinary'] }).success);
 });
 
 test('filtros: solo radios permitidos', () => {

@@ -24,7 +24,7 @@ export function ReportButton({ targetUserId, messageId, label = 'Reportar', clas
   return (
     <>
       <button type="button" className={className} onClick={() => { setDone(false); setErr(null); dlg.current?.showModal(); }}>{label}</button>
-      <dialog ref={dlg} className="m-auto w-[min(92vw,420px)] rounded-3xl p-0 backdrop:bg-ink-900/50 dark:bg-ink-800 dark:text-ink-50">
+      <dialog ref={dlg} className="m-auto w-[min(92vw,420px)] rounded-sm p-0 backdrop:bg-ink-900/50 dark:bg-ink-800 dark:text-ink-50">
         {done ? (
           <div className="flex flex-col gap-4 p-6">
             <p className="font-semibold">Gracias. Nuestro equipo revisará el reporte.</p>
@@ -36,7 +36,7 @@ export function ReportButton({ targetUserId, messageId, label = 'Reportar', clas
             <fieldset className="flex flex-col gap-2">
               <legend className="sr-only">Motivo</legend>
               {REASONS.map(([v, l]) => (
-                <label key={v} className="flex min-h-11 items-center gap-3 rounded-xl border border-ink-100 px-3 dark:border-ink-700">
+                <label key={v} className="flex min-h-11 items-center gap-3 rounded-sm border border-ink-100 px-3 dark:border-ink-700">
                   <input type="radio" name="reason" value={v} className="accent-brand-600" required />{l}
                 </label>
               ))}

@@ -28,9 +28,11 @@ export async function signIn(_prev: FormState, form: FormData): Promise<FormStat
 }
 
 export async function signUp(_prev: FormState, form: FormData): Promise<FormState> {
-  const gender = String(form.get('gender'));
   const raw = {
-    gender,
+    gender: String(form.get('gender') ?? ''),
+    orientation: String(form.get('orientation') ?? '') || undefined,
+    interested_in: form.getAll('interested_in').map(String),
+    looking_for: form.getAll('looking_for').map(String),
     display_name: String(form.get('display_name') ?? ''),
     birth_date: String(form.get('birth_date') ?? ''),
     email: String(form.get('email') ?? '').trim().toLowerCase(),
@@ -38,12 +40,15 @@ export async function signUp(_prev: FormState, form: FormData): Promise<FormStat
     country_code: 'CO',
     city_id: Number(form.get('city_id') ?? 0) || undefined,
     password: String(form.get('password') ?? ''),
-    looking_for: ['friendship', 'dating'],
     referral_code: String(form.get('referral_code') ?? '').trim().toUpperCase() || undefined,
     terms_accepted: form.get('terms') === 'on',
   };
   const parsed = signupSchema.safeParse(raw);
-  if (!parsed.success) return { fieldErrors: fieldErrorsFrom(parsed.error.issues), error: 'Revisa los campos marcados.' };
+  if (!parsed.success) {
+    const fieldErrors = fieldErrorsFrom(parsed.error.issues);
+    if (fieldErrors.gender) fieldErrors.gender = 'Elige cómo te identificas';
+    return { fieldErrors, error: 'Revisa los campos marcados.' };
+  }
 
   const d = parsed.data;
   const supabase = await supabaseServer();
@@ -51,14 +56,17 @@ export async function signUp(_prev: FormState, form: FormData): Promise<FormStat
     email: d.email,
     password: d.password,
     options: {
-      emailRedirectTo: `${await origin()}/auth/callback?next=/app`,
+      emailRedirectTo: `${await origin()}/auth/callback?next=/app/mi-perfil`,
       data: {
         gender: d.gender,
+        orientation: d.orientation,
+        interested_in: d.interested_in,
+        looking_for: d.looking_for,
         display_name: d.display_name,
         birth_date: d.birth_date,
         country_code: 'CO',
-        city_id: d.gender === 'woman' ? d.city_id : raw.city_id,
-        referral_code: d.gender === 'woman' ? d.referral_code : undefined,
+        city_id: d.city_id,
+        referral_code: d.referral_code,
         phone_unverified: d.phone,
         locale: 'es',
         terms_accepted: true,
@@ -68,9 +76,10 @@ export async function signUp(_prev: FormState, form: FormData): Promise<FormStat
   if (error) {
     if (/already registered|exists/i.test(error.message)) return { error: 'Ya existe una cuenta con ese correo.' };
     if (/database error/i.test(error.message)) return { error: errorMessage('must_be_adult') };
+    console.error('signUp', error.status, error.code, error.message);
     return { error: 'No pudimos crear la cuenta. Inténtalo de nuevo.' };
   }
-  if (data.session) redirect(d.gender === 'woman' ? '/app/mi-perfil' : '/app/explorar');
+  if (data.session) redirect('/app/mi-perfil');
   return { ok: true };
 }
 

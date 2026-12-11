@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Fraunces } from 'next/font/google';
+import { Inter, Bodoni_Moda } from 'next/font/google';
 import { getBrand } from '@/lib/settings';
 import { getLocale } from '@/lib/i18n';
 import { ServiceWorker } from '@/components/service-worker';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
-const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', weight: ['600'], display: 'swap' });
+const bodoni = Bodoni_Moda({ subsets: ['latin'], variable: '--font-bodoni', weight: ['400', '500', '700'], style: ['normal', 'italic'], display: 'swap' });
 
 export async function generateMetadata(): Promise<Metadata> {
   const brand = await getBrand();
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: [{ media: '(prefers-color-scheme: light)', color: '#ffffff' }, { media: '(prefers-color-scheme: dark)', color: '#121218' }],
+  themeColor: [{ media: '(prefers-color-scheme: light)', color: '#ffffff' }, { media: '(prefers-color-scheme: dark)', color: '#0c0c0b' }],
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -32,7 +32,7 @@ const themeScript = `try{var t=localStorage.getItem('lz_theme');if(t==='dark'||(
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={locale} className={`${inter.variable} ${fraunces.variable}`} suppressHydrationWarning>
+    <html lang={locale} className={`${inter.variable} ${bodoni.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

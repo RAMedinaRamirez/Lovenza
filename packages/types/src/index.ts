@@ -1,7 +1,10 @@
 // Tipos de dominio compartidos por web, móvil y administración.
 // Reflejan los enums y las respuestas RPC de supabase/migrations.
 
-export type UserGender = 'woman' | 'man';
+export type GenderIdentity = 'woman' | 'man' | 'trans_woman' | 'trans_man' | 'nonbinary' | 'other';
+/** @deprecated usa GenderIdentity */
+export type UserGender = GenderIdentity;
+export type SexualOrientation = 'heterosexual' | 'gay' | 'lesbian' | 'bisexual' | 'pansexual' | 'queer' | 'asexual' | 'other';
 export type AppRole = 'moderator' | 'admin' | 'superadmin';
 export type ProfileStatus = 'draft' | 'pending_review' | 'approved' | 'rejected' | 'suspended' | 'banned';
 export type ModerationStatus = 'pending' | 'approved' | 'rejected';
@@ -11,11 +14,14 @@ export type RequestStatus = 'pending' | 'accepted' | 'rejected' | 'cancelled' | 
 export type ReportReason =
   | 'spam' | 'harassment' | 'threat' | 'fake_profile' | 'underage' | 'inappropriate_content' | 'scam' | 'other';
 export type Locale = 'es' | 'en' | 'pt';
-export type LookingFor = 'friendship' | 'dating' | 'relationship' | 'social_events' | 'travel_companion';
+export type LookingFor = 'relationship' | 'dating' | 'casual' | 'friendship' | 'social_events' | 'travel_companion';
 
 export interface Profile {
   id: string;
-  gender: UserGender;
+  gender: GenderIdentity;
+  orientation: SexualOrientation | null;
+  interested_in: GenderIdentity[];
+  pronouns: string | null;
   display_name: string;
   bio: string | null;
   country_code: string | null;
@@ -43,11 +49,16 @@ export interface NearbyProfile {
   display_lng: number;
   is_favorite: boolean;
   is_boosted: boolean;
+  gender: GenderIdentity;
+  looking_for: LookingFor[];
 }
 
 export interface ProfileCard {
   id: string;
-  gender: UserGender;
+  gender: GenderIdentity;
+  orientation: SexualOrientation | null;
+  pronouns: string | null;
+  interested_in: GenderIdentity[];
   display_name: string;
   bio: string | null;
   age: number;
@@ -106,4 +117,4 @@ export type ApiErrorCode =
   | 'recently_rejected' | 'duplicate_request' | 'request_not_found' | 'request_not_pending'
   | 'blocked' | 'no_open_conversation' | 'no_active_share' | 'invalid_duration'
   | 'insufficient_credits' | 'profile_not_found' | 'profile_not_approved' | 'primary_photo_required'
-  | 'identity_not_verified' | 'invalid_storage_path' | 'availability_only_for_women';
+  | 'identity_not_verified' | 'invalid_storage_path' | 'request_already_received';

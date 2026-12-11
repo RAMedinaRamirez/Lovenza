@@ -1,23 +1,7 @@
-import { getDictionary } from '@/lib/i18n';
-import { getCities } from '@/lib/catalog';
-import { SignupForm } from '../signup-form';
+import { redirect } from 'next/navigation';
 
-export const metadata = { title: 'Registro' };
-
-export default async function Page() {
-  const [{ t }, cities] = await Promise.all([getDictionary(), getCities()]);
-  return (
-    <div className="flex flex-col gap-6">
-      <h1 className="font-display text-3xl">{t.auth.manTitle}</h1>
-      <SignupForm
-        gender="man"
-        cities={cities}
-        labels={{
-          displayName: t.auth.displayName, birthDate: t.auth.birthDate, email: t.auth.email, phone: t.auth.phone,
-          city: t.auth.city, password: t.auth.password, referral: t.auth.referral, terms: t.auth.terms,
-          submit: t.auth.submitSignup, checkEmail: t.auth.checkEmail,
-        }}
-      />
-    </div>
-  );
+// Ruta antigua: ahora hay un único registro para todas las personas.
+export default async function Page({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
+  const sp = await searchParams;
+  redirect(sp.ref ? `/registro?ref=${encodeURIComponent(sp.ref)}` : '/registro');
 }

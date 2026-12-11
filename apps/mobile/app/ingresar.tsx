@@ -23,7 +23,7 @@ export default function Login() {
   return (
     <SafeAreaView style={s.screen}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[s.pad, { flex: 1, justifyContent: 'center' }]}>
-        <Text style={{ fontSize: 36, fontWeight: '800', color: colors.brand }}>Lovenza</Text>
+        <Text style={{ fontSize: 40, fontFamily: 'serif', letterSpacing: 6, color: colors.ink }}>LOVENZA</Text>
         <Text style={s.muted}>Conexiones reales, cerca de ti. Solo mayores de 18 años.</Text>
         {!isConfigured && <ErrorText text="Falta configurar Supabase (EXPO_PUBLIC_SUPABASE_URL y EXPO_PUBLIC_SUPABASE_ANON_KEY)." />}
         <View>

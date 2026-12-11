@@ -1,20 +1,31 @@
 import { useCallback, useEffect, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import * as Location from 'expo-location';
 import MapView, { Circle, Marker } from 'react-native-maps';
-import type { NearbyProfile } from '@lovenza/types';
-import { errorMessage, formatApproxDistance } from '@lovenza/utils';
+import type { GenderIdentity, LookingFor, NearbyProfile } from '@lovenza/types';
+import { errorMessage, formatApproxDistance, genderLabel, GENDERS, LOOKING_FOR } from '@lovenza/utils';
 import { signPhotos, supabase } from '@/lib/supabase';
 import { availabilityColor, availabilityLabel, Avatar, Button, Empty, ErrorText, s } from '@/components/ui';
 import { colors } from '@/lib/theme';
 
 const RADII = [5, 10, 25, 50, 100];
+const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+
+function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={[s.chip, active && s.chipActive]} accessibilityRole="button" accessibilityState={{ selected: active }}>
+      <Text style={{ color: active ? colors.goldLight : colors.ink }}>{label}</Text>
+    </Pressable>
+  );
+}
 
 export default function Explore() {
   const [mode, setMode] = useState<'list' | 'map'>('list');
   const [radius, setRadius] = useState(10);
   const [onlyNow, setOnlyNow] = useState(false);
+  const [wants, setWants] = useState<LookingFor[]>([]);
+  const [genders, setGenders] = useState<GenderIdentity[]>([]);
   const [rows, setRows] = useState<NearbyProfile[]>([]);
   const [photos, setPhotos] = useState<Record<string, string>>({});
   const [err, setErr] = useState<string | null>(null);
@@ -34,15 +45,18 @@ export default function Explore() {
 
   const search = useCallback(async () => {
     setLoading(true); setErr(null);
-    const { data, error } = await supabase.rpc('search_nearby_profiles', { p_radius_km: radius, p_only_available_now: onlyNow, p_limit: 50 });
+    const { data, error } = await supabase.rpc('search_nearby_profiles', {
+      p_radius_km: radius, p_only_available_now: onlyNow, p_limit: 50,
+      p_looking_for: wants.length ? wants : null, p_genders: genders.length ? genders : null,
+    });
     setLoading(false);
     if (error) { setErr(errorMessage(error.message)); return; }
     const list = (data ?? []) as NearbyProfile[];
     setRows(list);
     setPhotos(await signPhotos(list.map((r) => r.primary_photo_path)));
-  }, [radius, onlyNow]);
+  }, [radius, onlyNow, wants, genders]);
 
-  useEffect(() => { (async () => { if (located || (await locate())) await search(); })(); }, [radius, onlyNow]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { (async () => { if (located || (await locate())) await search(); })(); }, [radius, onlyNow, wants, genders]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const first = rows.find((r) => r.display_lat != null);
   return (
@@ -52,16 +66,19 @@ export default function Explore() {
           <Text style={[s.muted, { flex: 1 }]}>{rows.length} {rows.length === 1 ? 'persona' : 'personas'} cerca de ti</Text>
           <Button kind="secondary" title={mode === 'list' ? 'Ver mapa' : 'Ver listado'} onPress={() => setMode(mode === 'list' ? 'map' : 'list')} style={{ minHeight: 36 }} />
         </View>
-        <View style={[s.row, { flexWrap: 'wrap', gap: 8 }]}>
-          {RADII.map((r) => (
-            <Pressable key={r} onPress={() => setRadius(r)} style={[s.chip, r === radius && s.chipActive]} accessibilityRole="button" accessibilityState={{ selected: r === radius }}>
-              <Text style={{ color: r === radius ? '#fff' : colors.ink }}>{r} km</Text>
-            </Pressable>
-          ))}
-          <Pressable onPress={() => setOnlyNow(!onlyNow)} style={[s.chip, onlyNow && s.chipActive]} accessibilityRole="button">
-            <Text style={{ color: onlyNow ? '#fff' : colors.ink }}>Disponibles ahora</Text>
-          </Pressable>
-        </View>
+        <Text style={s.kicker}>Busco</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          {LOOKING_FOR.map((l) => <Chip key={l.value} label={l.label} active={wants.includes(l.value)} onPress={() => setWants(toggle(wants, l.value))} />)}
+        </ScrollView>
+        <Text style={s.kicker}>Mostrar</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          <Chip label="Según mi perfil" active={!genders.length} onPress={() => setGenders([])} />
+          {GENDERS.map((g) => <Chip key={g.value} label={g.plural} active={genders.includes(g.value)} onPress={() => setGenders(toggle(genders, g.value))} />)}
+        </ScrollView>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          {RADII.map((r) => <Chip key={r} label={`${r} km`} active={r === radius} onPress={() => setRadius(r)} />)}
+          <Chip label="Disponibles ahora" active={onlyNow} onPress={() => setOnlyNow(!onlyNow)} />
+        </ScrollView>
         <ErrorText text={err} />
         {!located && !!err && <Button title="Permitir ubicación" onPress={async () => { if (await locate()) search(); }} />}
       </View>
@@ -71,7 +88,7 @@ export default function Explore() {
           initialRegion={{ latitude: first?.display_lat ?? 4.65, longitude: first?.display_lng ?? -74.08, latitudeDelta: 0.25, longitudeDelta: 0.25 }}>
           {rows.filter((r) => r.display_lat != null).map((r) => (
             <View key={r.profile_id}>
-              <Circle center={{ latitude: r.display_lat, longitude: r.display_lng }} radius={2500} fillColor="rgba(168,32,74,0.08)" strokeColor="rgba(168,32,74,0.35)" />
+              <Circle center={{ latitude: r.display_lat, longitude: r.display_lng }} radius={2500} fillColor="rgba(201,162,74,0.10)" strokeColor="rgba(201,162,74,0.5)" />
               <Marker coordinate={{ latitude: r.display_lat, longitude: r.display_lng }} title={`${r.display_name}, ${r.age}`}
                 description={`${formatApproxDistance(r.distance_km)} · ${availabilityLabel(r.availability)}`}
                 onCalloutPress={() => router.push(`/perfil/${r.profile_id}`)}>
@@ -91,7 +108,8 @@ export default function Explore() {
             <Pressable onPress={() => router.push(`/perfil/${r.profile_id}`)} style={[s.card, s.row]} accessibilityRole="button" accessibilityLabel={`${r.display_name}, ${r.age}`}>
               <Avatar name={r.display_name} uri={photos[r.primary_photo_path ?? '']} ring={availabilityColor(r.availability)} />
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 17, fontWeight: '700' }}>{r.display_name}, {r.age}{r.is_boosted ? '  ★' : ''}</Text>
+                <Text style={s.kicker}>{genderLabel(r.gender)}</Text>
+                <Text style={{ fontSize: 20, fontFamily: 'serif', color: colors.ink }}>{r.display_name}, {r.age}{r.is_boosted ? '  ★' : ''}</Text>
                 <Text style={s.muted}>{formatApproxDistance(r.distance_km)}{r.city_name ? ` · ${r.city_name}` : ''}</Text>
                 <Text style={{ color: availabilityColor(r.availability), fontWeight: '600', fontSize: 13 }}>{availabilityLabel(r.availability)}</Text>
               </View>

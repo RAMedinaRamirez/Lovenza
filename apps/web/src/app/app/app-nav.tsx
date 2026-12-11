@@ -5,25 +5,19 @@ import { IconChat, IconHeart, IconInbox, IconMap, IconPulse, IconSettings, IconS
 
 type Item = { href: string; label: string; icon: React.ReactNode; badge?: number };
 
-export function AppNav({ isWoman, pendingRequests, unread }: { isWoman: boolean; pendingRequests: number; unread: number }) {
+export function AppNav({ pendingRequests, unread }: { pendingRequests: number; unread: number }) {
   const path = usePathname();
-  const items: Item[] = isWoman
-    ? [
-        { href: '/app/panel', label: 'Mi panel', icon: <IconPulse /> },
-        { href: '/app/solicitudes', label: 'Solicitudes', icon: <IconInbox />, badge: pendingRequests },
-        { href: '/app/chats', label: 'Chats', icon: <IconChat />, badge: unread },
-        { href: '/app/creditos', label: 'Créditos', icon: <IconStar /> },
-        { href: '/app/mi-perfil', label: 'Mi perfil', icon: <IconUser /> },
-      ]
-    : [
-        { href: '/app/explorar', label: 'Explorar', icon: <IconMap /> },
-        { href: '/app/solicitudes', label: 'Solicitudes', icon: <IconInbox /> },
-        { href: '/app/chats', label: 'Chats', icon: <IconChat />, badge: unread },
-        { href: '/app/favoritos', label: 'Favoritos', icon: <IconHeart /> },
-        { href: '/app/mi-perfil', label: 'Perfil', icon: <IconUser /> },
-      ];
+  // Mismo menú para todas las personas.
+  const items: Item[] = [
+    { href: '/app/explorar', label: 'Explorar', icon: <IconMap /> },
+    { href: '/app/panel', label: 'Mi panel', icon: <IconPulse /> },
+    { href: '/app/solicitudes', label: 'Solicitudes', icon: <IconInbox />, badge: pendingRequests },
+    { href: '/app/chats', label: 'Chats', icon: <IconChat />, badge: unread },
+    { href: '/app/mi-perfil', label: 'Perfil', icon: <IconUser /> },
+  ];
   const extra: Item[] = [
-    ...(isWoman ? [{ href: '/app/favoritos', label: 'Favoritos', icon: <IconHeart /> }] : []),
+    { href: '/app/favoritos', label: 'Favoritos', icon: <IconHeart /> },
+    { href: '/app/creditos', label: 'Créditos', icon: <IconStar /> },
     { href: '/app/ajustes', label: 'Ajustes', icon: <IconSettings /> },
   ];
   const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
@@ -34,13 +28,13 @@ export function AppNav({ isWoman, pendingRequests, unread }: { isWoman: boolean;
       href={i.href}
       aria-current={isActive(i.href) ? 'page' : undefined}
       className={mobile
-        ? `relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] ${isActive(i.href) ? 'font-semibold text-brand-600 dark:text-brand-300' : 'muted'}`
-        : `relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm ${isActive(i.href) ? 'bg-brand-50 font-semibold text-brand-700 dark:bg-brand-900 dark:text-brand-100' : 'text-ink-700 hover:bg-ink-50 dark:text-ink-100 dark:hover:bg-ink-800'}`}
+        ? `relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] ${isActive(i.href) ? 'font-semibold text-ink-900 dark:text-brand-300' : 'muted'}`
+        : `relative flex min-h-11 items-center gap-3 border-l-2 px-3 text-xs uppercase tracking-[0.16em] ${isActive(i.href) ? 'border-brand-500 font-semibold text-ink-900 dark:text-brand-300' : 'border-transparent text-ink-500 hover:text-ink-900 dark:text-ink-300 dark:hover:text-white'}`}
     >
       {i.icon}
       <span>{i.label}</span>
       {!!i.badge && (
-        <span className={`${mobile ? 'absolute right-[calc(50%-22px)] top-1.5' : 'ml-auto'} min-w-5 rounded-full bg-brand-600 px-1.5 text-center text-[11px] font-bold leading-5 text-white`}>
+        <span className={`${mobile ? 'absolute right-[calc(50%-22px)] top-1.5' : 'ml-auto'} min-w-5 rounded-full bg-brand-500 px-1.5 text-center text-[11px] font-bold leading-5 text-ink-900`}>
           {i.badge > 9 ? '9+' : i.badge}
         </span>
       )}

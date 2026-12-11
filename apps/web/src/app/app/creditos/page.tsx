@@ -1,4 +1,3 @@
-import { redirect } from 'next/navigation';
 import { getMe } from '@/lib/me';
 import { env } from '@/lib/env';
 import { formatDate } from '@lovenza/utils';
@@ -12,8 +11,7 @@ const KIND: Record<string, string> = {
 };
 
 export default async function CreditsPage() {
-  const { supabase, user, isWoman, profile } = await getMe();
-  if (!isWoman) redirect('/app');
+  const { supabase, user, profile } = await getMe();
   const [{ data: wallet }, { data: txs }, { data: code }, { data: refs }, { data: boost }] = await Promise.all([
     supabase.from('credit_wallets').select('balance').eq('user_id', user.id).maybeSingle(),
     supabase.from('credit_transactions').select('id, amount, kind, reason, created_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(50),
@@ -22,7 +20,7 @@ export default async function CreditsPage() {
     supabase.from('profile_boosts').select('ends_at').eq('user_id', user.id).gt('ends_at', new Date().toISOString()).order('ends_at', { ascending: false }).limit(1).maybeSingle(),
   ]);
   const verified = (refs ?? []).filter((r) => r.status === 'verified').length;
-  const link = code ? `${env.siteUrl}/registro/mujer?ref=${code.code}` : null;
+  const link = code ? `${env.siteUrl}/registro?ref=${code.code}` : null;
   const next = verified < 5 ? 5 : verified < 10 ? 10 : null;
 
   return (
@@ -40,7 +38,7 @@ export default async function CreditsPage() {
           <p className="muted text-sm">Ganas 100 créditos por cada amiga que se registre y verifique su perfil. Con 5 verificadas, +500; con 10, +1.500.</p>
           {code && (
             <div className="flex items-center gap-2">
-              <code className="rounded-xl bg-ink-50 px-3 py-2 text-lg font-bold tracking-widest dark:bg-ink-700">{code.code}</code>
+              <code className="rounded-sm bg-ink-50 px-3 py-2 text-lg font-bold tracking-widest dark:bg-ink-700">{code.code}</code>
               {link && <CopyButton text={link} />}
             </div>
           )}

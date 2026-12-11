@@ -14,7 +14,7 @@ export function LanguageSwitcher({ current }: { current: Locale }) {
         value={current}
         disabled={pending}
         onChange={(e) => start(() => setLocale(e.target.value as Locale))}
-        className="h-11 rounded-xl bg-transparent px-2 text-sm font-medium text-ink-700 dark:text-ink-100"
+        className="h-11 rounded-sm bg-transparent px-2 text-sm font-medium text-ink-700 dark:text-ink-100"
       >
         {(Object.keys(LABELS) as Locale[]).map((l) => <option key={l} value={l}>{LABELS[l]}</option>)}
       </select>

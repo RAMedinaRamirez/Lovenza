@@ -8,23 +8,21 @@ import { PhoneVerification, PrivacySettings, DeleteAccount } from './settings-cl
 export const metadata = { title: 'Ajustes' };
 
 export default async function SettingsPage() {
-  const [{ user, profile, isWoman, phoneVerified }, locale] = await Promise.all([getMe(), getLocale()]);
+  const [{ user, profile, phoneVerified }, locale] = await Promise.all([getMe(), getLocale()]);
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <h1 className="font-display text-3xl">Ajustes</h1>
+      <h1 className="font-display text-4xl">Ajustes</h1>
       <InstallPrompt />
       <section id="telefono" className="card flex flex-col gap-3">
         <h2 className="font-semibold">Teléfono</h2>
         {phoneVerified
           ? <p className="text-sm">Verificado: {user.phone ? `+${user.phone}`.replace('++', '+') : 'sí'}</p>
-          : <PhoneVerification required={!isWoman} />}
+          : <PhoneVerification required={false} />}
       </section>
-      {isWoman && (
-        <section className="card flex flex-col gap-3">
-          <h2 className="font-semibold">Privacidad</h2>
-          <PrivacySettings profileId={profile.id} initial={profile.accepts_requests_from} />
-        </section>
-      )}
+      <section className="card flex flex-col gap-3">
+        <h2 className="font-semibold">Privacidad</h2>
+        <PrivacySettings profileId={profile.id} initial={profile.accepts_requests_from} />
+      </section>
       <section className="card flex items-center justify-between gap-3">
         <h2 className="font-semibold">Idioma</h2>
         <LanguageSwitcher current={locale} />

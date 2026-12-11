@@ -1,3 +1,4 @@
+import { genderLabel } from '@lovenza/utils';
 import Link from 'next/link';
 import { formatDate } from '@lovenza/utils';
 import { getMe } from '@/lib/me';
@@ -10,7 +11,7 @@ const STATUSES = [
 ] as const;
 
 type Row = {
-  id: string; display_name: string; gender: 'woman' | 'man'; status: string; bio: string | null; bio_moderation: string;
+  id: string; display_name: string; gender: string; status: string; bio: string | null; bio_moderation: string;
   created_at: string; is_demo: boolean; cities: { name: string } | null;
   profile_private: { birth_date: string; phone_e164: string | null } | null;
   profile_photos: { storage_path: string; is_primary: boolean; moderation_status: string }[];
@@ -85,7 +86,7 @@ export default async function AdminProfiles({ searchParams }: { searchParams: Pr
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-lg font-semibold">{r.display_name}{age(r.profile_private?.birth_date) ? `, ${age(r.profile_private?.birth_date)}` : ''}</span>
-                <span className="chip">{r.gender === 'woman' ? 'Mujer' : 'Hombre'}</span>
+                <span className="chip">{genderLabel(r.gender)}</span>
                 {r.is_demo && <span className="chip">Demo</span>}
                 <span className="muted text-sm">{r.cities?.name ?? 'Sin ciudad'} · registrado {formatDate(r.created_at)}</span>
               </div>

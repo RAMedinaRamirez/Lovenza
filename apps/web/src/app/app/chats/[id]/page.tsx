@@ -8,7 +8,7 @@ export const metadata = { title: 'Chat' };
 export default async function ChatPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const { supabase, user, isWoman } = await getMe();
+  const { supabase, user } = await getMe();
   const { data: conv } = await supabase.from('conversations').select('id, closed_at').eq('id', id).maybeSingle();
   if (!conv) notFound();
   const { data: other } = await supabase.from('conversation_members').select('user_id').eq('conversation_id', id).neq('user_id', user.id).maybeSingle();
@@ -27,7 +27,6 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
     <ChatRoom
       conversationId={id}
       me={user.id}
-      isWoman={isWoman}
       closed={!!conv.closed_at}
       other={{ id: otherId ?? '', name: (person?.display_name as string | undefined) ?? 'Perfil no disponible', photoUrl: photo?.storage_path ? urls[photo.storage_path] : undefined }}
       initialMessages={messages ?? []}

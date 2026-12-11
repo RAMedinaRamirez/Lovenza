@@ -8,9 +8,9 @@ import { Alert } from '@/components/form-bits';
 import { IconHeart } from '@/components/icons';
 import { ReportButton } from '@/components/report-dialog';
 
-export function ProfileActions({ profileId, name, canRequest, phoneVerified, isFavorite, existingRequest }: {
-  profileId: string; name: string; canRequest: boolean; phoneVerified: boolean; isFavorite: boolean;
-  existingRequest: { id: string; status: string } | null;
+export function ProfileActions({ profileId, name, approved, isFavorite, existingRequest }: {
+  profileId: string; name: string; approved: boolean; isFavorite: boolean;
+  existingRequest: { id: string; status: string; incoming?: boolean } | null;
 }) {
   const supabase = supabaseBrowser();
   const router = useRouter();
@@ -47,25 +47,27 @@ export function ProfileActions({ profileId, name, canRequest, phoneVerified, isF
   return (
     <section className="card flex flex-col gap-4" aria-label="Acciones">
       {feedback && <Alert kind={feedback.kind}>{feedback.text}</Alert>}
-      {canRequest && !sent && (
-        phoneVerified ? (
+      {!sent && (
+        approved ? (
           <div className="flex flex-col gap-3">
             <label htmlFor="req-msg" className="label">Mensaje con tu solicitud (opcional)</label>
             <textarea id="req-msg" value={msg} onChange={(e) => setMsg(e.target.value.slice(0, 300))} rows={2} className="input py-2" placeholder={`Hola ${name}, me gustaría conocerte…`} />
           </div>
         ) : (
-          <Alert kind="info">Para enviar solicitudes verifica tu teléfono. <Link href="/app/ajustes#telefono" className="font-semibold underline">Verificar ahora</Link></Alert>
+          <Alert kind="info">Podrás enviar solicitudes cuando tu perfil esté aprobado. <Link href="/app/mi-perfil" className="font-semibold underline">Completar mi perfil</Link></Alert>
         )
       )}
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={toggleFav} aria-pressed={fav} className="btn-secondary h-12 w-12 px-0 text-brand-600" aria-label={fav ? 'Quitar de favoritos' : 'Agregar a favoritos'}>
           <IconHeart filled={fav} />
         </button>
-        {canRequest && (sent ? (
-          <span className="btn h-12 flex-1 bg-ink-50 text-ink-700 dark:bg-ink-700 dark:text-ink-100">{sent.status === 'accepted' ? 'Solicitud aceptada' : 'Solicitud enviada'}</span>
+        {sent ? (
+          sent.incoming && sent.status === 'pending'
+            ? <Link href="/app/solicitudes" className="btn-gold h-12 flex-1">Te envió una solicitud · Responder</Link>
+            : <span className="btn h-12 flex-1 bg-ink-50 text-ink-700 dark:bg-ink-700 dark:text-ink-100">{sent.status === 'accepted' ? 'Conexión aceptada' : 'Solicitud enviada'}</span>
         ) : (
-          <button type="button" onClick={sendRequest} disabled={busy || !phoneVerified} className="btn-primary h-12 flex-1 text-base">{busy ? 'Enviando…' : 'Enviar solicitud'}</button>
-        ))}
+          <button type="button" onClick={sendRequest} disabled={busy || !approved} className="btn-primary h-12 flex-1">{busy ? 'Enviando…' : 'Enviar solicitud'}</button>
+        )}
       </div>
       <div className="flex justify-center gap-2 text-sm">
         <button type="button" onClick={block} className="btn-ghost">Bloquear</button>

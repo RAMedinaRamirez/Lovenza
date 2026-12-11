@@ -26,3 +26,10 @@
 - [ ] Doble factor (TOTP) obligatorio para cuentas con rol de equipo.
 - [ ] Vista de chats reportados con contexto (hoy se muestra solo el mensaje reportado).
 - [ ] Exportar estadísticas a CSV.
+
+## Perfiles inclusivos y rediseño (2026-12-12)
+
+- [ ] Etiquetas de identidad, orientación y "estoy buscando" solo en español (`packages/utils/src/labels.ts`); traducir.
+- [ ] La portada usa ilustraciones tipográficas; cambiarlas por fotografías con licencia y personas modelo que den su consentimiento.
+- [ ] La app móvil aún no permite editar identidad, orientación ni "quiero conocer a" (se hace en la web).
+- [ ] Pines del mapa que caen en la misma zona se solapan; agruparlos (clustering).

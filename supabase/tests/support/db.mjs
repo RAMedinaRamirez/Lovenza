@@ -51,7 +51,7 @@ function makeCtx(client) {
       await client.query(`release savepoint ${name}`);
       return null;
     },
-    async createUser({ gender, name = 'Test', birth = '1995-01-01', phoneConfirmed = false, referral = null, city = 'Bogotá', demo = false }) {
+    async createUser({ gender, name = 'Test', birth = '1995-01-01', phoneConfirmed = false, referral = null, city = 'Bogotá', demo = false, approved = false, interestedIn = [], lookingFor = [] }) {
       const email = `${name.toLowerCase()}.${Math.random().toString(36).slice(2, 10)}@test.invalid`;
       const phone = phoneConfirmed ? `+57300${Math.floor(1000000 + Math.random() * 8999999)}` : null;
       const rows = await ctx.sys(
@@ -63,11 +63,17 @@ function makeCtx(client) {
          returning id`,
         [email, phone, gender, name, birth, city, referral, demo],
       );
-      return rows[0].id;
+      const id = rows[0].id;
+      if (approved || interestedIn.length || lookingFor.length) {
+        await ctx.sys(`update public.profiles set status = case when $2 then 'approved'::public.profile_status else status end,
+                       interested_in = $3::public.gender_identity[], looking_for = $4::text[] where id = $1`,
+          [id, approved, interestedIn, lookingFor]);
+      }
+      return id;
     },
     /** Mujer aprobada, disponible y con ubicación exacta guardada. */
-    async createAvailableWoman({ name = 'Ana', lat, lng }) {
-      const id = await ctx.createUser({ gender: 'woman', name, demo: true });
+    async createAvailableWoman({ name = 'Ana', lat, lng, gender = 'woman', interestedIn = [], lookingFor = [] }) {
+      const id = await ctx.createUser({ gender, name, demo: true, interestedIn, lookingFor });
       await ctx.sys(`update public.profiles set status = 'approved' where id = $1`, [id]);
       await ctx.as(id, `select public.update_my_location($1, $2, 10)`, [lat, lng]);
       await ctx.as(id, `select public.set_availability('available_now', true, true)`);

@@ -23,7 +23,7 @@ export default async function Terms() {
       <h2>Créditos promocionales</h2>
       <p>Los créditos no tienen valor monetario, no son retirables, no son transferibles y no se pueden convertir en dinero.</p>
       <h2>Pagos</h2>
-      <p>El registro de pago para mujeres no está activo. Antes de activarlo se publicarán aquí sus condiciones.</p>
+      <p>Por ahora no hay funciones de pago. Antes de activar alguna se publicarán aquí sus condiciones.</p>
     </ProsePage>
   );
 }

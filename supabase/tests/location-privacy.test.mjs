@@ -125,8 +125,8 @@ test('perfil oculto: no aparece en búsquedas ni se puede abrir su tarjeta', () 
 test('ubicación exacta compartida: solo con consentimiento, solo para esa persona y revocable', () =>
   withTx(async (db) => {
     const ana = await db.createAvailableWoman({ name: 'Ana', ...BOGOTA_CHAPINERO });
-    const luis = await db.createUser({ gender: 'man', name: 'Luis', phoneConfirmed: true });
-    const otro = await db.createUser({ gender: 'man', name: 'Otro', phoneConfirmed: true });
+    const luis = await db.createUser({ gender: 'man', name: 'Luis', phoneConfirmed: true, approved: true });
+    const otro = await db.createUser({ gender: 'man', name: 'Otro', phoneConfirmed: true, approved: true });
 
     // Sin conversación no se puede compartir.
     assert.match(await db.asFails(ana, `select public.share_exact_location($1, 30)`, [luis]), /no_open_conversation/);
