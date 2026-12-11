@@ -26,10 +26,10 @@ export function PhotoManager({ userId, photos }: { userId: string; photos: Photo
       const ext = f.type === 'image/png' ? 'png' : f.type === 'image/webp' ? 'webp' : 'jpg';
       const path = `${userId}/${crypto.randomUUID()}.${ext}`;
       const up = await supabase.storage.from('profile-photos').upload(path, f, { contentType: f.type, upsert: false });
-      if (up.error) { setErr('No se pudo subir una de las fotos.'); break; }
+      if (up.error) { console.error('upload', up.error); setErr(`No se pudo subir una de las fotos (${up.error.message}).`); break; }
       const isPrimary = !photos.some((p) => p.is_primary) && position === photos.length;
       const { error } = await supabase.from('profile_photos').insert({ user_id: userId, storage_path: path, is_primary: isPrimary, position });
-      if (error) { await supabase.storage.from('profile-photos').remove([path]); setErr('No se pudo guardar la foto.'); break; }
+      if (error) { await supabase.storage.from('profile-photos').remove([path]); setErr(`No se pudo guardar la foto (${error.code ?? ''} ${error.message}).`); break; }
       position++;
     }
     setBusy(false); router.refresh();
