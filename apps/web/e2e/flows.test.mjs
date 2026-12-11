@@ -137,3 +137,42 @@ test('flujo completo: explorar → solicitud → aceptar → chat → desactivar
   await andres.context().close();
   await valentina.context().close();
 });
+
+test('administración: aprobar perfil, ajustar créditos y auditoría; usuarios normales no entran', async () => {
+  const admin = await newPage({ geo: false });
+  await login(admin, 'admin');
+  await admin.getByRole('link', { name: 'Administración' }).click();
+  await admin.waitForURL(/\/admin$/);
+  await admin.getByText('perfiles por revisar').waitFor();
+  await shot(admin, '08-admin-resumen');
+
+  await admin.goto('/admin/perfiles');
+  await admin.getByText('Laura, 2').waitFor();
+  await shot(admin, '09-admin-perfiles');
+  await admin.getByRole('button', { name: 'Aprobar perfil' }).click();
+  await admin.getByText('No hay perfiles en este estado.').waitFor();
+  await admin.goto('/admin/perfiles?estado=approved&q=Laura');
+  await admin.getByText('Laura, 2').waitFor();
+
+  await admin.goto('/admin/creditos?q=Valentina');
+  await admin.getByLabel('Motivo').fill('Prueba de ajuste');
+  await admin.getByRole('button', { name: 'Aplicar' }).click();
+  await admin.getByText('Ajuste aplicado.').waitFor();
+  await shot(admin, '10-admin-creditos');
+
+  await admin.goto('/admin/auditoria');
+  await admin.getByText('credits.adjust').waitFor();
+  for (const path of ['/admin/fotos', '/admin/reportes', '/admin/configuracion']) {
+    const res = await admin.goto(path);
+    assert.equal(res.status(), 200, path);
+  }
+  await admin.getByText('commerce').first().waitFor();
+  await admin.context().close();
+
+  const andres = await newPage();
+  await login(andres, 'andres');
+  await andres.goto('/admin');
+  await andres.waitForURL(/\/app/);
+  assert.ok(!andres.url().includes('/admin'));
+  await andres.context().close();
+});

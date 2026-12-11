@@ -18,3 +18,11 @@
 - [ ] Content-Security-Policy estricta (requiere inventariar dominios de mapas, Supabase y Turnstile).
 - [ ] Ejecutar las pruebas de punta a punta en CI (necesitan Supabase local con Docker).
 - [ ] Turnstile en registro e ingreso cuando haya clave del sitio.
+
+## Administración (paso 3)
+
+- [ ] El panel vive en `/admin` dentro de la app web (un solo despliegue para el demo). `apps/admin` queda reservado
+      por si se separa en otro dominio más adelante.
+- [ ] Doble factor (TOTP) obligatorio para cuentas con rol de equipo.
+- [ ] Vista de chats reportados con contexto (hoy se muestra solo el mensaje reportado).
+- [ ] Exportar estadísticas a CSV.

@@ -9,7 +9,7 @@ import { AppNav } from './app-nav';
 export const dynamic = 'force-dynamic';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const [{ supabase, user, isWoman }, brand] = await Promise.all([getMe(), getBrand()]);
+  const [{ supabase, user, isWoman, isStaff }, brand] = await Promise.all([getMe(), getBrand()]);
   const [{ count: pending }, { data: members }] = await Promise.all([
     supabase.from('contact_requests').select('id', { count: 'exact', head: true }).eq('recipient_id', user.id).eq('status', 'pending'),
     supabase.from('conversation_members').select('conversation_id, last_read_at, conversations(last_message_at, closed_at)').eq('user_id', user.id),
@@ -25,6 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2 sm:px-6">
           <Logo name={brand.name} logoUrl={brand.logo_url} href="/app" />
           <div className="flex items-center gap-1">
+            {isStaff && <Link href="/admin" className="btn-secondary h-9 px-3 text-sm">Administración</Link>}
             <ThemeToggle />
             <Link href="/app/ajustes" className="btn-ghost h-11 w-11 px-0" aria-label="Ajustes"><IconSettings /></Link>
           </div>

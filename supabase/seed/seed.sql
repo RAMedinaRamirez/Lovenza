@@ -60,3 +60,48 @@ begin
     end if;
   end loop;
 end $$;
+
+-- ----------------------------------------------------------------------------
+-- Paso 3: cuenta de administración demo y un perfil pendiente de revisión.
+--   demo.admin@demo.lovenza.invalid  (rol admin; perfil oculto: hombre sin conexiones)
+--   demo.laura@demo.lovenza.invalid  (mujer en Bogotá, pendiente de aprobación)
+-- ----------------------------------------------------------------------------
+do $$
+declare
+  d record;
+  v_id uuid;
+begin
+  for d in select * from (values
+    ('admin', 'Equipo Lovenza', 'man',   '1985-05-05', 'Bogotá', 'pending_review'),
+    ('laura', 'Laura',          'woman', '1998-07-19', 'Bogotá', 'pending_review')
+  ) as t(slug, name, gender, birth, city, final_status)
+  loop
+    select id into v_id from auth.users where email = 'demo.' || d.slug || '@demo.lovenza.invalid';
+    if v_id is null then
+      v_id := gen_random_uuid();
+      insert into auth.users (id, instance_id, aud, role, email, encrypted_password, raw_app_meta_data,
+                              raw_user_meta_data, email_confirmed_at,
+                              confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
+      values (v_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+              'demo.' || d.slug || '@demo.lovenza.invalid',
+              extensions.crypt('LovenzaDemo2026', extensions.gen_salt('bf')),
+              '{"provider": "email", "providers": ["email"]}'::jsonb,
+              jsonb_build_object('gender', d.gender, 'display_name', d.name, 'birth_date', d.birth,
+                                 'country_code', 'CO', 'city_id', (select id from public.cities where name = d.city),
+                                 'is_demo', true, 'terms_accepted', true),
+              now(), '', '', '', '', now(), now());
+      insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+      values (v_id::text, v_id, jsonb_build_object('sub', v_id::text, 'email', 'demo.' || d.slug || '@demo.lovenza.invalid',
+              'email_verified', true), 'email', now(), now(), now());
+    end if;
+
+    if d.slug = 'admin' then
+      update public.profiles set status = 'approved', bio_moderation = 'approved' where id = v_id and status <> 'approved';
+      insert into public.user_roles (user_id, role) values (v_id, 'admin') on conflict do nothing;
+    else
+      update public.profiles set status = 'pending_review',
+             bio = 'Fotógrafa y amante de los perros. Recién llegada a Bogotá.', bio_moderation = 'pending'
+      where id = v_id and status = 'draft';
+    end if;
+  end loop;
+end $$;

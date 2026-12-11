@@ -22,7 +22,7 @@ export async function proxy(request: NextRequest) {
   });
   const { data, error } = await supabase.auth.getUser();
 
-  if (!data.user && request.nextUrl.pathname.startsWith('/app')) {
+  if (!data.user && (request.nextUrl.pathname.startsWith('/app') || request.nextUrl.pathname.startsWith('/admin'))) {
     const hadSession = request.cookies.getAll().some((c) => c.name.startsWith('sb-') && c.name.includes('auth-token'));
     if (hadSession) console.error('proxy getUser', error?.status, error?.message);
     const url = request.nextUrl.clone();
