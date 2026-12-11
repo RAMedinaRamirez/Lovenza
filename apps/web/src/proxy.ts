@@ -20,12 +20,15 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  const { data } = await supabase.auth.getUser();
+  const { data, error } = await supabase.auth.getUser();
 
   if (!data.user && request.nextUrl.pathname.startsWith('/app')) {
+    const hadSession = request.cookies.getAll().some((c) => c.name.startsWith('sb-') && c.name.includes('auth-token'));
+    if (hadSession) console.error('proxy getUser', error?.status, error?.message);
     const url = request.nextUrl.clone();
     url.pathname = '/ingresar';
     url.searchParams.set('next', request.nextUrl.pathname);
+    if (hadSession) url.searchParams.set('error', 'session');
     return NextResponse.redirect(url);
   }
   return response;

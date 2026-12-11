@@ -14,6 +14,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <p className="muted mt-1">{t.auth.loginSubtitle}</p>
       </div>
       {sp.error === 'link' && <Alert>El enlace no es válido o ya caducó.</Alert>}
+      {sp.error === 'profile' && <Alert>Ingresaste, pero tu cuenta no tiene perfil en la base de datos (código: profile).</Alert>}
+      {sp.error === 'session' && <Alert>Ingresaste, pero el servidor no pudo leer tu sesión (código: session).</Alert>}
       <LoginForm next={sp.next} labels={{ email: t.auth.email, password: t.auth.password, submit: t.auth.submitLogin, forgot: t.auth.forgot }} />
       <Alert kind="info">{t.auth.demoHint}</Alert>
       <p className="text-center text-sm">{t.auth.noAccount} <Link href="/registro" className="font-semibold text-brand-600">{t.nav.signup}</Link></p>
