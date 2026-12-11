@@ -13,7 +13,7 @@ mapa con **zonas aproximadas**, nunca con ubicaciones exactas. Lanzamiento inici
 | 1 | Monorepo, base de datos (PostgreSQL + PostGIS), RLS, RPC, pruebas de privacidad | ✅ Hecho |
 | 2 | Aplicación web (Next.js) y PWA | Hecho (demo) |
 | 3 | Panel administrativo, créditos y referidos | Hecho (demo, en /admin) |
-| 4 | App móvil (Expo) y despliegue | Pendiente |
+| 4 | App móvil (Expo) y despliegue | Hecho (demo, ver apps/mobile) |
 
 ## Estructura
 

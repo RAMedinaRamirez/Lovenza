@@ -1,0 +1,39 @@
+{
+  "name": "@lovenza/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@lovenza/types": "workspace:*",
+    "@lovenza/utils": "workspace:*",
+    "@lovenza/validation": "workspace:*",
+    "expo": "~58.1.2",
+    "expo-router": "~58.0.35",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-dom": "19.3.0",
+    "react-native-web": "~0.21.4",
+    "react-native-maps": "1.29.11",
+    "expo-location": "~58.0.24",
+    "expo-secure-store": "~58.0.4",
+    "expo-image-picker": "~58.0.10",
+    "expo-status-bar": "~58.0.6",
+    "expo-linking": "~58.0.17",
+    "expo-constants": "~58.0.16",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "react-native-url-polyfill": "^3.0.0",
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "@types/react": "~19.3.0"
+  }
+}
