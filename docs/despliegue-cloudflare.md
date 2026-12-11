@@ -5,7 +5,7 @@
 2. SQL Editor → pegar y ejecutar el esquema completo + usuarios demo
    (concatenación de `supabase/migrations/*.sql` y `supabase/seed/seed.sql`, en ese orden).
 3. Authentication → URL Configuration: *Site URL* = URL del Worker
-   (p. ej. `https://lovenza-demo.<cuenta>.workers.dev`) y añadir `https://lovenza-demo.<cuenta>.workers.dev/**`
+   (p. ej. `https://lovenza.<cuenta>.workers.dev`) y añadir `https://lovenza.<cuenta>.workers.dev/**`
    a *Redirect URLs*.
 4. Copiar Project URL y clave anon/publishable.
 
@@ -14,7 +14,7 @@ Workers & Pages → Create → Import a repository → Lovenza.
 
 | Campo | Valor |
 |---|---|
-| Project name | `lovenza-demo` (debe coincidir con `apps/web/wrangler.jsonc`) |
+| Project name | `lovenza` (debe coincidir con `apps/web/wrangler.jsonc`) |
 | Root directory | `apps/web` |
 | Build command | `pnpm run cf:build` |
 | Deploy command | `npx opennextjs-cloudflare deploy` |
