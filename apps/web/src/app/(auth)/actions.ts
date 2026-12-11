@@ -19,7 +19,10 @@ export async function signIn(_prev: FormState, form: FormData): Promise<FormStat
   const supabase = await supabaseServer();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
-    return { error: /confirm/i.test(error.message) ? 'Confirma tu correo antes de ingresar.' : 'Correo o contraseña incorrectos.' };
+    console.error('signIn', error.status, error.code, error.message);
+    if (/confirm/i.test(error.message)) return { error: 'Confirma tu correo antes de ingresar.' };
+    if (error.code === 'invalid_credentials') return { error: 'Correo o contraseña incorrectos.' };
+    return { error: `No pudimos conectar con el servicio de cuentas (${error.code ?? error.status ?? 'error'}). Intenta de nuevo.` };
   }
   redirect(safeNext(String(form.get('next') ?? '')));
 }
