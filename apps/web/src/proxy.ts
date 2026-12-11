@@ -5,7 +5,10 @@ import { env, isSupabaseConfigured } from '@/lib/env';
 // Refresca la sesión en cada petición y protege /app. La autorización real está en la base (RLS).
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
-  if (!isSupabaseConfigured) return response;
+  if (!isSupabaseConfigured) {
+    console.error('Supabase no configurado: revisa NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY');
+    return response;
+  }
 
   const supabase = createServerClient(env.supabaseUrl, env.supabaseAnonKey, {
     cookies: {
