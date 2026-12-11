@@ -14,12 +14,20 @@ export function normalizeSupabaseUrl(raw: string | undefined): string {
   }
 }
 
+/** URL del sitio con https:// y sin barra final. */
+export function normalizeSiteUrl(raw: string | undefined): string {
+  let v = (raw ?? '').trim().replace(/^['"]|['"]$/g, '').trim();
+  if (!v) return '';
+  if (!/^https?:\/\//i.test(v)) v = `https://${v}`;
+  try { return new URL(v).origin; } catch { return ''; }
+}
+
 const clean = (v: string | undefined) => (v ?? '').trim().replace(/^['"]|['"]$/g, '').trim();
 
 export const env = {
   supabaseUrl: normalizeSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL),
   supabaseAnonKey: clean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
-  siteUrl: clean(process.env.NEXT_PUBLIC_SITE_URL) || 'http://localhost:3000',
+  siteUrl: normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL) || 'http://localhost:3000',
   mapStyleUrl: clean(process.env.NEXT_PUBLIC_MAP_STYLE_URL) || 'https://tiles.openfreemap.org/styles/liberty',
 };
 
