@@ -1,0 +1,97 @@
+'use server';
+import { redirect } from 'next/navigation';
+import { headers } from 'next/headers';
+import { signupSchema } from '@lovenza/validation';
+import { errorMessage } from '@lovenza/utils';
+import { supabaseServer } from '@/lib/supabase/server';
+import { env } from '@/lib/env';
+import { fieldErrorsFrom, safeNext, type FormState } from '@/lib/form';
+
+async function origin() {
+  const h = await headers();
+  return h.get('origin') ?? env.siteUrl;
+}
+
+export async function signIn(_prev: FormState, form: FormData): Promise<FormState> {
+  const email = String(form.get('email') ?? '').trim();
+  const password = String(form.get('password') ?? '');
+  if (!email || !password) return { error: 'Escribe tu correo y contraseña.' };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) {
+    return { error: /confirm/i.test(error.message) ? 'Confirma tu correo antes de ingresar.' : 'Correo o contraseña incorrectos.' };
+  }
+  redirect(safeNext(String(form.get('next') ?? '')));
+}
+
+export async function signUp(_prev: FormState, form: FormData): Promise<FormState> {
+  const gender = String(form.get('gender'));
+  const raw = {
+    gender,
+    display_name: String(form.get('display_name') ?? ''),
+    birth_date: String(form.get('birth_date') ?? ''),
+    email: String(form.get('email') ?? '').trim().toLowerCase(),
+    phone: String(form.get('phone') ?? '').replace(/[\s-]/g, '') || undefined,
+    country_code: 'CO',
+    city_id: Number(form.get('city_id') ?? 0) || undefined,
+    password: String(form.get('password') ?? ''),
+    looking_for: ['friendship', 'dating'],
+    referral_code: String(form.get('referral_code') ?? '').trim().toUpperCase() || undefined,
+    terms_accepted: form.get('terms') === 'on',
+  };
+  const parsed = signupSchema.safeParse(raw);
+  if (!parsed.success) return { fieldErrors: fieldErrorsFrom(parsed.error.issues), error: 'Revisa los campos marcados.' };
+
+  const d = parsed.data;
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.auth.signUp({
+    email: d.email,
+    password: d.password,
+    options: {
+      emailRedirectTo: `${await origin()}/auth/callback?next=/app`,
+      data: {
+        gender: d.gender,
+        display_name: d.display_name,
+        birth_date: d.birth_date,
+        country_code: 'CO',
+        city_id: d.gender === 'woman' ? d.city_id : raw.city_id,
+        referral_code: d.gender === 'woman' ? d.referral_code : undefined,
+        phone_unverified: d.phone,
+        locale: 'es',
+        terms_accepted: true,
+      },
+    },
+  });
+  if (error) {
+    if (/already registered|exists/i.test(error.message)) return { error: 'Ya existe una cuenta con ese correo.' };
+    if (/database error/i.test(error.message)) return { error: errorMessage('must_be_adult') };
+    return { error: 'No pudimos crear la cuenta. Inténtalo de nuevo.' };
+  }
+  if (data.session) redirect(d.gender === 'woman' ? '/app/mi-perfil' : '/app/explorar');
+  return { ok: true };
+}
+
+export async function requestPasswordReset(_prev: FormState, form: FormData): Promise<FormState> {
+  const email = String(form.get('email') ?? '').trim();
+  if (!email) return { error: 'Escribe tu correo.' };
+  const supabase = await supabaseServer();
+  await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${await origin()}/auth/callback?next=/auth/nueva-clave` });
+  return { ok: true }; // Misma respuesta exista o no la cuenta (no revela usuarios).
+}
+
+export async function updatePassword(_prev: FormState, form: FormData): Promise<FormState> {
+  const password = String(form.get('password') ?? '');
+  if (password.length < 10 || !/\d/.test(password) || !/[a-zA-Z]/.test(password)) {
+    return { fieldErrors: { password: 'Mínimo 10 caracteres, con letras y números.' } };
+  }
+  const supabase = await supabaseServer();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: 'El enlace caducó. Solicita uno nuevo.' };
+  redirect('/app');
+}
+
+export async function signOut() {
+  const supabase = await supabaseServer();
+  await supabase.auth.signOut();
+  redirect('/');
+}

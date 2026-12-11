@@ -11,3 +11,7 @@ build/
 coverage/
 .turbo/
 supabase/.temp/
+
+*.tsbuildinfo
+supabase/.branches/
+supabase/.temp/

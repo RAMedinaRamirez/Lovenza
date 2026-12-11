@@ -1,6 +1,7 @@
 -- ============================================================================
 -- DATOS DE DEMOSTRACIÓN · Lovenza (Colombia)
 -- Todos los perfiles llevan is_demo = true y correos @demo.lovenza.invalid.
+-- Contraseña de todas las cuentas demo: LovenzaDemo2026
 -- NO ejecutar en producción.
 -- ============================================================================
 do $$
@@ -11,26 +12,35 @@ declare
   v_cell text;
 begin
   for d in select * from (values
-    ('valentina', 'Valentina', 'woman', '1996-03-14', 'Bogotá',    4.6533, -74.0602, 'available_now',  'Me encanta el café de especialidad y bailar salsa los viernes.', array['es','en'], array['coffee','salsa','travel']),
-    ('camila',    'Camila',    'woman', '1993-08-02', 'Bogotá',    4.7012, -74.0425, 'available_soon', 'Arquitecta, amante del cine y de las caminatas por los cerros.', array['es'],      array['cinema','nature','art']),
-    ('mariana',   'Mariana',   'woman', '1999-11-21', 'Bogotá',    4.6097, -74.0817, 'available_now',  'Estudiante de idiomas. Busco amistades para practicar inglés.', array['es','en','pt'], array['languages','music','reading']),
-    ('isabella',  'Isabella',  'woman', '1991-01-30', 'Medellín',  6.2088, -75.5672, 'available_now',  'Paisa de corazón, foodie y fanática del gimnasio.', array['es'], array['food','fitness','nightlife']),
-    ('daniela',   'Daniela',   'woman', '1995-06-09', 'Medellín',  6.2518, -75.5636, 'available_soon', 'Diseñadora. Planes tranquilos, museos y buena conversación.', array['es','en'], array['art','coffee','cinema']),
-    ('sofia',     'Sofía',     'woman', '1997-04-17', 'Cartagena', 10.4236, -75.5480, 'available_now', 'Amo el mar, los atardeceres y la música en vivo.', array['es','en'], array['beach','music','dancing']),
-    ('andres',    'Andrés',    'man',   '1990-09-12', 'Bogotá',    4.6680, -74.0530, null, null, array['es','en'], array['coffee','travel']),
-    ('santiago',  'Santiago',  'man',   '1994-02-25', 'Medellín',  6.2300, -75.5800, null, null, array['es'], array['fitness','food'])
-  ) as t(slug, name, gender, birth, city, lat, lng, avail, bio, langs, interests)
+    ('valentina', 'Valentina', 'woman', '1996-03-14', 'Bogotá',    4.6533, -74.0602, 'available_now',  'Me encanta el café de especialidad y bailar salsa los viernes.', array['es','en'], array['coffee','salsa','travel'], 1),
+    ('camila',    'Camila',    'woman', '1993-08-02', 'Bogotá',    4.7012, -74.0425, 'available_soon', 'Arquitecta, amante del cine y de las caminatas por los cerros.', array['es'],      array['cinema','nature','art'], 2),
+    ('mariana',   'Mariana',   'woman', '1999-11-21', 'Bogotá',    4.6097, -74.0817, 'available_now',  'Estudiante de idiomas. Busco amistades para practicar inglés.', array['es','en','pt'], array['languages','music','reading'], 3),
+    ('isabella',  'Isabella',  'woman', '1991-01-30', 'Medellín',  6.2088, -75.5672, 'available_now',  'Paisa de corazón, foodie y fanática del gimnasio.', array['es'], array['food','fitness','nightlife'], 4),
+    ('daniela',   'Daniela',   'woman', '1995-06-09', 'Medellín',  6.2518, -75.5636, 'available_soon', 'Diseñadora. Planes tranquilos, museos y buena conversación.', array['es','en'], array['art','coffee','cinema'], 5),
+    ('sofia',     'Sofía',     'woman', '1997-04-17', 'Cartagena', 10.4236, -75.5480, 'available_now', 'Amo el mar, los atardeceres y la música en vivo.', array['es','en'], array['beach','music','dancing'], 6),
+    ('andres',    'Andrés',    'man',   '1990-09-12', 'Bogotá',    4.6680, -74.0530, null, null, array['es','en'], array['coffee','travel'], 7),
+    ('santiago',  'Santiago',  'man',   '1994-02-25', 'Medellín',  6.2300, -75.5800, null, null, array['es'], array['fitness','food'], 8)
+  ) as t(slug, name, gender, birth, city, lat, lng, avail, bio, langs, interests, idx)
   loop
     select id into v_id from auth.users where email = 'demo.' || d.slug || '@demo.lovenza.invalid';
     if v_id is not null then continue; end if;
 
-    insert into auth.users (email, phone, raw_user_meta_data, email_confirmed_at, phone_confirmed_at)
-    values ('demo.' || d.slug || '@demo.lovenza.invalid', null,
+    v_id := gen_random_uuid();
+    insert into auth.users (id, instance_id, aud, role, email, encrypted_password, phone, raw_app_meta_data,
+                            raw_user_meta_data, email_confirmed_at, phone_confirmed_at,
+                            confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
+    values (v_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+            'demo.' || d.slug || '@demo.lovenza.invalid',
+            extensions.crypt('LovenzaDemo2026', extensions.gen_salt('bf')),
+            '+5730000000' || lpad(d.idx::text, 2, '0'),
+            '{"provider": "email", "providers": ["email"]}'::jsonb,
             jsonb_build_object('gender', d.gender, 'display_name', d.name, 'birth_date', d.birth,
                                'country_code', 'CO', 'city_id', (select id from public.cities where name = d.city),
                                'is_demo', true, 'terms_accepted', true),
-            now(), now())
-    returning id into v_id;
+            now(), now(), '', '', '', '', now(), now());
+    insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+    values (v_id::text, v_id, jsonb_build_object('sub', v_id::text, 'email', 'demo.' || d.slug || '@demo.lovenza.invalid',
+            'email_verified', true), 'email', now(), now(), now());
 
     update public.profiles set bio = d.bio, bio_moderation = 'approved', languages = d.langs,
            looking_for = array['friendship','dating'], status = 'approved', last_active_at = now()

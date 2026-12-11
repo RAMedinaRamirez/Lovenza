@@ -10,3 +10,11 @@
 - [ ] Límite de consultas para visitantes anónimos en el borde (Vercel / Cloudflare), ya que la base no
       puede identificarlos por cuenta.
 - [ ] Revisión legal de términos, política de privacidad y modelo comercial.
+
+## Web (paso 2)
+
+- [ ] Traducir al inglés y portugués las pantallas internas (hoy solo la página pública cambia de idioma).
+- [ ] Página de notificaciones (hoy se muestran como contadores en el menú).
+- [ ] Content-Security-Policy estricta (requiere inventariar dominios de mapas, Supabase y Turnstile).
+- [ ] Ejecutar las pruebas de punta a punta en CI (necesitan Supabase local con Docker).
+- [ ] Turnstile en registro e ingreso cuando haya clave del sitio.
