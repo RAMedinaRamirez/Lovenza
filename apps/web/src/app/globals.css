@@ -1,0 +1,55 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bodoni), 'Didot', 'Bodoni 72', Georgia, serif;
+  /* Dorado (acento). 600/700 cumplen contraste AA como texto sobre blanco. */
+  --color-brand-50: #fbf6ec;
+  --color-brand-100: #f3e6ca;
+  --color-brand-300: #e4c88c;
+  --color-brand-500: #c69a42;
+  --color-brand-600: #8c6220;
+  --color-brand-700: #6d4a16;
+  --color-brand-900: #30230f;
+  --color-gold-400: #d9b268;
+  /* Negro y grises cálidos */
+  --color-ink-50: #f6f2ea;
+  --color-ink-100: #e9e3d7;
+  --color-ink-300: #b8ad9c;
+  --color-ink-500: #6b6357;
+  --color-ink-700: #3b352d;
+  --color-ink-800: #201c17;
+  --color-ink-900: #14110e;
+  /* Fondo de página: papel cálido; las tarjetas quedan en blanco. */
+  --color-paper: #fbf9f5;
+  --color-ok: #1fa971;
+  --color-ok-text: #13734d;
+  --color-soon: #c69a42;
+  --color-danger: #b3261e;
+  --radius-card: 0.25rem;
+}
+
+html { -webkit-tap-highlight-color: transparent; }
+body { @apply bg-paper text-ink-900 antialiased dark:bg-ink-900 dark:text-ink-50; }
+::selection { background: #e4c88c; color: #14110e; }
+
+@utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-none px-6 text-xs font-semibold uppercase tracking-[0.18em] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50; }
+@utility btn-primary { @apply btn bg-ink-900 text-white hover:bg-brand-600 dark:bg-brand-500 dark:text-ink-900 dark:hover:bg-brand-300; }
+@utility btn-secondary { @apply btn border border-ink-900 bg-transparent text-ink-900 hover:bg-ink-900 hover:text-white dark:border-brand-500 dark:text-brand-300 dark:hover:bg-brand-500 dark:hover:text-ink-900; }
+@utility btn-ghost { @apply btn text-ink-700 hover:text-brand-600 dark:text-ink-100 dark:hover:text-brand-300; }
+@utility btn-gold { @apply btn bg-brand-500 text-ink-900 hover:bg-brand-300; }
+@utility card { @apply rounded-(--radius-card) border border-ink-100 bg-white p-5 dark:border-ink-700 dark:bg-ink-800; }
+@utility input { @apply block min-h-11 w-full rounded-none border-0 border-b border-ink-300 bg-transparent px-0.5 text-base text-ink-900 placeholder:text-ink-300 focus:border-brand-500 focus:outline-none focus:ring-0 dark:border-ink-500 dark:text-ink-50; }
+@utility label { @apply mb-1 block text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-500 dark:text-ink-300; }
+@utility chip { @apply inline-flex min-h-9 items-center rounded-full border border-ink-100 bg-white px-3.5 text-sm text-ink-700 transition hover:border-ink-900 dark:border-ink-700 dark:bg-ink-800 dark:text-ink-100 dark:hover:border-brand-500; }
+@utility chip-active { @apply border-ink-900 bg-ink-900 text-brand-300 dark:border-brand-500 dark:bg-brand-500 dark:text-ink-900; }
+@utility muted { @apply text-ink-500 dark:text-ink-300; }
+@utility kicker { @apply text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-600 dark:text-brand-300; }
+@utility rule { @apply h-px w-full bg-ink-900/90 dark:bg-brand-500/60; }
+
+select.input { @apply cursor-pointer; }
+.dark select.input option { background: #201c17; }
+
+.maplibregl-ctrl-attrib { font-size: 10px; }

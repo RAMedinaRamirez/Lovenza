@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Lovenza",
+    "slug": "lovenza",
+    "scheme": "lovenza",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "com.lovenza.app",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Lovenza usa tu ubicación aproximada para mostrarte personas en tu zona. Nunca mostramos tu posición exacta.",
+        "NSPhotoLibraryUsageDescription": "Para elegir las fotos de tu perfil."
+      }
+    },
+    "android": {
+      "package": "com.lovenza.app",
+      "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"],
+      "adaptiveIcon": { "backgroundColor": "#A8204A" }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      ["expo-location", { "locationWhenInUsePermission": "Lovenza usa tu ubicación aproximada para mostrarte personas en tu zona. Nunca mostramos tu posición exacta." }]
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}
