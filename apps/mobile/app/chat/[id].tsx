@@ -72,7 +72,7 @@ export default function Chat() {
           return (
             <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '80%', backgroundColor: mine ? colors.ink : '#F1F0EC', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 }}>
               <Text style={{ color: mine ? colors.goldLight : colors.ink, fontSize: 16 }}>
-                {m.moderation_status === 'rejected' ? 'Mensaje oculto por moderación' : m.body ?? '📷 Foto (ábrela en la web)'}
+                {m.moderation_status === 'rejected' ? 'Mensaje oculto por moderación' : m.body ?? 'Foto (ábrela en la web)'}
               </Text>
               <Text style={{ color: mine ? '#ffffffb0' : colors.muted, fontSize: 11, marginTop: 2 }}>{formatTime(m.created_at)}</Text>
             </View>

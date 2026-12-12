@@ -14,6 +14,5 @@ export const IconRefresh = (p: P) => <svg {...base} {...p}><path d="M21 12a9 9 0
 export const IconBack = (p: P) => <svg {...base} {...p}><path d="M15 18l-6-6 6-6" /></svg>;
 export const IconSend = (p: P) => <svg {...base} {...p}><path d="M22 2L11 13" /><path d="M22 2l-7 20-4-9-9-4z" /></svg>;
 export const IconImage = (p: P) => <svg {...base} {...p}><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></svg>;
-export const IconFlag = (p: P) => <svg {...base} {...p}><path d="M4 22V4a1 1 0 0 1 1-1h12l-2 5 2 5H5" /></svg>;
 export const IconCalendar = (p: P) => <svg {...base} {...p}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>;
 export const IconCamera = (p: P) => <svg {...base} {...p}><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="4" /></svg>;

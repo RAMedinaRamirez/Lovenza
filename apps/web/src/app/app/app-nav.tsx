@@ -7,7 +7,6 @@ type Item = { href: string; label: string; icon: React.ReactNode; badge?: number
 
 export function AppNav({ pendingRequests, unread }: { pendingRequests: number; unread: number }) {
   const path = usePathname();
-  // Mismo menú para todas las personas.
   const items: Item[] = [
     { href: '/app/explorar', label: 'Explorar', icon: <IconMap /> },
     { href: '/app/eventos', label: 'Planes', icon: <IconCalendar /> },

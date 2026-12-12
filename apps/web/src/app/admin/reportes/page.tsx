@@ -39,7 +39,7 @@ export default async function AdminReports({ searchParams }: { searchParams: Pro
                 <span className="muted ml-auto text-sm">{formatDate(r.created_at)} · {r.status}</span>
               </div>
               {r.details && <p className="text-sm">{r.details}</p>}
-              {msg?.body && <blockquote className="rounded-lg bg-ink-50 px-3 py-2 text-sm dark:bg-ink-800">Mensaje reportado: “{msg.body}”</blockquote>}
+              {msg?.body && <blockquote className="rounded-sm bg-ink-50 px-3 py-2 text-sm dark:bg-ink-800">Mensaje reportado: “{msg.body}”</blockquote>}
               {r.resolution_notes && <p className="muted text-sm">Nota: {r.resolution_notes}</p>}
               {!closed && (
                 <div className="flex flex-wrap gap-2">

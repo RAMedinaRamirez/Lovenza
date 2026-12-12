@@ -85,8 +85,8 @@ export function ZoneMap({ center, pins, onSelect, onSelectGroup, onMoveEnd, clas
     if (src) src.setData(zones);
     else {
       map.addSource('zones', { type: 'geojson', data: zones });
-      map.addLayer({ id: 'zones-fill', type: 'fill', source: 'zones', paint: { 'fill-color': '#C9A24A', 'fill-opacity': 0.08 } });
-      map.addLayer({ id: 'zones-line', type: 'line', source: 'zones', paint: { 'line-color': '#8A6A1F', 'line-opacity': 0.45, 'line-dasharray': [2, 2] } });
+      map.addLayer({ id: 'zones-fill', type: 'fill', source: 'zones', paint: { 'fill-color': '#c69a42', 'fill-opacity': 0.08 } });
+      map.addLayer({ id: 'zones-line', type: 'line', source: 'zones', paint: { 'line-color': '#8c6220', 'line-opacity': 0.45, 'line-dasharray': [2, 2] } });
     }
   }
 
@@ -95,8 +95,8 @@ export function ZoneMap({ center, pins, onSelect, onSelectGroup, onMoveEnd, clas
       const el = document.createElement('button');
       el.type = 'button';
       el.setAttribute('aria-label', `Ver ${p.label}`);
-      const ring = p.status === 'available_now' ? '#1FA971' : p.status === 'available_soon' ? '#C9A24A' : '#ffffff';
-      el.style.cssText = `width:${p.selected ? 56 : 48}px;height:${p.selected ? 56 : 48}px;border-radius:50%;border:3px solid ${ring};background:#0c0c0b center/cover no-repeat;color:#e3c98b;font:italic 400 20px 'Bodoni Moda',Georgia,serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;`;
+      const ring = p.status === 'available_now' ? '#1FA971' : p.status === 'available_soon' ? '#c69a42' : '#ffffff';
+      el.style.cssText = `width:${p.selected ? 56 : 48}px;height:${p.selected ? 56 : 48}px;border-radius:50%;border:3px solid ${ring};background:#14110e center/cover no-repeat;color:#e4c88c;font:italic 400 20px 'Bodoni Moda',Georgia,serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;`;
       if (p.photoUrl) el.style.backgroundImage = `url("${p.photoUrl.replace(/"/g, '')}")`;
       else el.textContent = p.label.slice(0, 1).toUpperCase();
       el.addEventListener('click', () => onSelectRef.current?.(p.id));
@@ -108,7 +108,7 @@ export function ZoneMap({ center, pins, onSelect, onSelectGroup, onMoveEnd, clas
     const el = document.createElement('button');
     el.type = 'button';
     el.setAttribute('aria-label', `${g.length} personas en esta zona: ${g.map((p) => p.label).join(', ')}`);
-    el.style.cssText = 'width:54px;height:54px;border-radius:50%;border:2px solid #C9A24A;background:#0c0c0b;color:#e3c98b;font:600 18px Inter,sans-serif;box-shadow:0 0 0 6px rgba(201,162,74,.25),0 4px 14px rgba(0,0,0,.3);cursor:pointer;';
+    el.style.cssText = 'width:54px;height:54px;border-radius:50%;border:2px solid #c69a42;background:#14110e;color:#e4c88c;font:600 18px Inter,sans-serif;box-shadow:0 0 0 6px rgba(201,162,74,.25),0 4px 14px rgba(0,0,0,.3);cursor:pointer;';
     el.textContent = String(g.length);
     el.addEventListener('click', () => onGroupRef.current?.(g.map((p) => p.id)));
     const lat = g.reduce((a, p) => a + p.lat, 0) / g.length;

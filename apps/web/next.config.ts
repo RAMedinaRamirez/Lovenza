@@ -19,7 +19,7 @@ const securityHeaders = [
 
 const config: NextConfig = {
   reactStrictMode: true,
-  transpilePackages: ['@lovenza/types', '@lovenza/ui', '@lovenza/utils', '@lovenza/validation'],
+  transpilePackages: ['@lovenza/types', '@lovenza/utils', '@lovenza/validation'],
   poweredByHeader: false,
   async headers() {
     return [

@@ -77,11 +77,11 @@ export default async function AdminProfiles({ searchParams }: { searchParams: Pr
           <li key={r.id} className="card flex flex-col gap-3 p-4 lg:flex-row">
             <div className="flex gap-2 overflow-x-auto lg:w-64 lg:shrink-0">
               {r.profile_photos.length ? r.profile_photos.map((p) => (
-                <div key={p.storage_path} className="relative h-24 w-20 shrink-0 overflow-hidden rounded-lg bg-ink-100">
+                <div key={p.storage_path} className="relative h-24 w-20 shrink-0 overflow-hidden rounded-sm bg-ink-100">
                   {urls[p.storage_path] && <img src={urls[p.storage_path]} alt="" className="h-full w-full object-cover" />}
                   {p.moderation_status !== 'approved' && <span className="absolute bottom-0 left-0 right-0 bg-black/60 text-center text-[10px] text-white">{MOD[p.moderation_status] ?? p.moderation_status}</span>}
                 </div>
-              )) : <div className="muted flex h-24 w-20 items-center justify-center rounded-lg bg-ink-50 text-xs">Sin fotos</div>}
+              )) : <div className="muted flex h-24 w-20 items-center justify-center rounded-sm bg-ink-50 text-xs">Sin fotos</div>}
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2">
