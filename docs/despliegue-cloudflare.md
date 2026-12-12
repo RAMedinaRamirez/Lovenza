@@ -34,3 +34,9 @@ cd apps/web && pnpm cf:build && npx wrangler dev --port 8787
 BASE_URL=http://127.0.0.1:8787 node --test apps/web/e2e/flows.test.mjs
 ```
 Nota: el `proxy.ts` de Next 16 corre como middleware de Node, soporte experimental en OpenNext; las pruebas e2e pasan (4/4) en `wrangler dev`.
+
+## Despliegue automático
+
+En **Workers & Pages → lovenza → Settings → Build → Branch control**, la **Production branch** debe ser
+la rama del demo (`claude/project-thread-m05xvf`). Así cada push a esa rama compila y despliega solo.
+Si un cambio no aparece, revisa en **Deployments** que el build muestre el último commit.
