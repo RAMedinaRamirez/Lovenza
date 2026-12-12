@@ -190,6 +190,29 @@ test('filtros inclusivos: Sam (no binarie) ve perfiles diversos y filtra por lo 
   await sam.context().close();
 });
 
+test('buscar en esta zona: al mover el mapa aparece el botón y se puede volver a mi zona', async () => {
+  const andres = await newPage();
+  await login(andres, 'andres');
+  await andres.goto('/app/explorar');
+  await andres.getByText(/personas? cerca de ti/).waitFor();
+  const map = andres.getByRole('region', { name: 'Mapa de zonas aproximadas' });
+  await map.waitFor();
+  await map.scrollIntoViewIfNeeded();
+  await andres.waitForTimeout(1500);
+  const box = await map.boundingBox();
+  // Arrastrar desde una esquina vacía (los pines están cerca del centro).
+  await andres.mouse.move(box.x + box.width - 80, box.y + box.height - 60);
+  await andres.mouse.down();
+  await andres.mouse.move(box.x + 120, box.y + 90, { steps: 15 });
+  await andres.mouse.up();
+  await andres.getByRole('button', { name: 'Buscar en esta zona' }).click();
+  await andres.getByText(/personas? en esta zona/).waitFor();
+  await shot(andres, '14-buscar-en-esta-zona');
+  await andres.getByRole('button', { name: 'Volver a mi zona' }).click();
+  await andres.getByText(/personas? cerca de ti/).waitFor();
+  await andres.context().close();
+});
+
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYPj/HwADAgH/jkQ0WQAAAABJRU5ErkJggg==', 'base64');
 
 test('planes y selfie: apuntarse, proponer un plan y verificarse; el equipo publica y verifica', async () => {

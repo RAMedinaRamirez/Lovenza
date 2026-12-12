@@ -11,6 +11,15 @@ import { Avatar, AvailabilityBadge, VerifiedBadge } from '@/components/avatar';
 import { Alert } from '@/components/form-bits';
 import { IconList, IconMap, IconRefresh } from '@/components/icons';
 
+// Centros aproximados de las ciudades de lanzamiento (para mover el mapa al elegir ciudad).
+const CITY_CENTERS: Record<string, { lat: number; lng: number }> = {
+  'Bogotá': { lat: 4.711, lng: -74.072 }, 'Medellín': { lat: 6.244, lng: -75.581 }, 'Cali': { lat: 3.452, lng: -76.532 },
+  'Barranquilla': { lat: 10.964, lng: -74.796 }, 'Cartagena': { lat: 10.391, lng: -75.479 }, 'Bucaramanga': { lat: 7.119, lng: -73.122 },
+  'Pereira': { lat: 4.813, lng: -75.696 }, 'Santa Marta': { lat: 11.24, lng: -74.199 },
+};
+const kmBetween = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) =>
+  Math.hypot((a.lat - b.lat) * 111, (a.lng - b.lng) * 111 * Math.cos((a.lat * Math.PI) / 180));
+
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 type CityRow = { profile_id: string; display_name: string; age: number; city_name: string; primary_photo_path: string | null; availability: AvailabilityStatus; gender: GenderIdentity; looking_for: string[] };
@@ -20,7 +29,10 @@ export function ExploreClient({ cities, defaultCityId, radii, defaultRadius, myI
   cities: { id: number; name: string }[]; defaultCityId: number | null; radii: number[]; defaultRadius: number; myInterestedIn: GenderIdentity[];
 }) {
   const supabase = supabaseBrowser();
-  const [mode, setMode] = useState<'locating' | 'nearby' | 'city'>('locating');
+  const [mode, setMode] = useState<'locating' | 'nearby' | 'city' | 'area'>('locating');
+  const [area, setArea] = useState<{ lat: number; lng: number } | null>(null);
+  const [home, setHome] = useState<'nearby' | 'city'>('nearby');
+  const [mapAt, setMapAt] = useState<{ lat: number; lng: number } | null>(null);
   const [view, setView] = useState<'map' | 'list'>('map');
   const [radius, setRadius] = useState(defaultRadius);
   const [onlyNow, setOnlyNow] = useState(false);
@@ -67,6 +79,13 @@ export function ExploreClient({ cities, defaultCityId, radii, defaultRadius, myI
       });
       if (e) { setError(errorMessage(e.message)); setResults([]); }
       else setResults(await withPhotos((data ?? []) as Result[]));
+    } else if (mode === 'area' && area) {
+      const { data, error: e } = await supabase.rpc('search_area_profiles', {
+        p_lat: area.lat, p_lng: area.lng, p_radius_km: radius, p_min_age: minAge, p_max_age: maxAge,
+        p_only_available_now: onlyNow, p_limit: 50, ...filters,
+      });
+      if (e) { setError(errorMessage(e.message)); setResults([]); }
+      else setResults(await withPhotos((data ?? []) as Result[]));
     } else if (mode === 'city' && cityId) {
       const { data, error: e } = await supabase.rpc('search_profiles_in_city', { p_city_id: cityId, p_limit: 50, ...filters });
       if (e) { setError(errorMessage(e.message)); setResults([]); }
@@ -76,7 +95,7 @@ export function ExploreClient({ cities, defaultCityId, radii, defaultRadius, myI
       }
     }
     setLoading(false);
-  }, [mode, radius, minAge, maxAge, onlyNow, cityId, filters, supabase, withPhotos]);
+  }, [mode, area, radius, minAge, maxAge, onlyNow, cityId, filters, supabase, withPhotos]);
 
   // 1) Ubicación: se guarda en el servidor (privada). Si se niega, búsqueda por ciudad.
   const locate = useCallback(async () => {
@@ -88,25 +107,37 @@ export function ExploreClient({ cities, defaultCityId, radii, defaultRadius, myI
       });
       if (e && !/rate_limited/.test(e.message)) throw new Error(e.message);
       setCenter({ lat: pos.coords.latitude, lng: pos.coords.longitude, zoom: 11 });
-      setMode('nearby');
+      setMode('nearby'); setHome('nearby');
     } catch (e) {
       // Sin GPS: intentamos con la última ubicación guardada; si no hay, por ciudad.
       const { error: e2 } = await supabase.rpc('search_nearby_profiles', { p_radius_km: radius, p_limit: 1 });
-      if (!e2) setMode('nearby');
-      else { setMode('city'); if (e instanceof Error && e.message !== 'unsupported') setError('No pudimos usar tu ubicación. Te mostramos perfiles por ciudad.'); }
+      if (!e2) { setMode('nearby'); setHome('nearby'); }
+      else { setMode('city'); setHome('city'); if (e instanceof Error && e.message !== 'unsupported') setError('No pudimos usar tu ubicación. Te mostramos perfiles por ciudad.'); }
     }
   }, [supabase, radius]);
 
   useEffect(() => { locate(); }, [locate]);
   useEffect(() => { if (mode !== 'locating') search(); }, [mode, search]);
 
-  const mapCenter = useMemo(() => {
-    if (mode === 'city') {
-      const first = results.find((r) => r.display_lat);
-      return first ? { lat: first.display_lat!, lng: first.display_lng!, zoom: 11 } : center;
-    }
-    return center;
-  }, [mode, results, center]);
+  // En modo ciudad el mapa se centra en la ciudad elegida.
+  const cityName = cities.find((c) => c.id === cityId)?.name;
+  useEffect(() => {
+    if (mode === 'city' && cityName && CITY_CENTERS[cityName]) setCenter({ ...CITY_CENTERS[cityName], zoom: 11 });
+  }, [mode, cityName]);
+  const mapCenter = center;
+  const origin = mode === 'area' && area ? area : center;
+  const moved = !!mapAt && kmBetween(mapAt, origin) > 2;
+  function searchHere() {
+    if (!mapAt) return;
+    setSelected(null); setGroup(null);
+    setArea({ lat: mapAt.lat, lng: mapAt.lng });
+    setMode('area');
+  }
+  function backHome() {
+    setArea(null); setMapAt(null); setMode(home);
+    if (home === 'city' && cityName && CITY_CENTERS[cityName]) setCenter({ ...CITY_CENTERS[cityName], zoom: 11 });
+    else setCenter((c) => ({ ...c, zoom: c.zoom === 11 ? 11.0001 : 11 })); // fuerza el regreso del mapa
+  }
 
   const visible = onlyVerified ? results.filter((r) => r.verified) : results;
   const boosted = visible.filter((r) => r.is_boosted);
@@ -124,7 +155,7 @@ export function ExploreClient({ cities, defaultCityId, radii, defaultRadius, myI
           <p className="kicker">Cerca de ti</p>
           <h1 className="mt-1 font-display text-4xl">Explorar</h1>
           <p className="muted mt-1 text-xs uppercase tracking-[0.18em]" aria-live="polite">
-            {mode === 'locating' ? 'Buscando tu zona…' : loading ? 'Actualizando…' : `${visible.length} ${visible.length === 1 ? 'persona' : 'personas'} ${mode === 'nearby' ? 'cerca de ti' : 'en tu ciudad'}`}
+            {mode === 'locating' ? 'Buscando tu zona…' : loading ? 'Actualizando…' : `${visible.length} ${visible.length === 1 ? 'persona' : 'personas'} ${mode === 'nearby' ? 'cerca de ti' : mode === 'area' ? 'en esta zona' : 'en tu ciudad'}`}
           </p>
         </div>
         <div className="flex gap-2">
@@ -149,6 +180,9 @@ export function ExploreClient({ cities, defaultCityId, radii, defaultRadius, myI
           ))}
         </FilterRow>
         <FilterRow label={mode === 'city' ? 'Ciudad' : 'Distancia'}>
+          {mode === 'area' && (
+            <button type="button" className="btn-ghost h-9 min-h-9 px-2" onClick={backHome}>Volver a {home === 'nearby' ? 'mi zona' : 'mi ciudad'}</button>
+          )}
           {mode === 'city' ? (
             <>
               <select aria-label="Ciudad" className="input h-9 min-h-9 w-auto" value={cityId ?? ''} onChange={(e) => setCityId(Number(e.target.value))}>
@@ -210,10 +244,16 @@ export function ExploreClient({ cities, defaultCityId, radii, defaultRadius, myI
         </section>
       )}
 
-      {view === 'map' && mode !== 'city' ? (
+      {view === 'map' ? (
         <div className="relative h-[60dvh] min-h-[420px] overflow-hidden border border-ink-100 bg-[#eceae4] dark:border-ink-700 dark:bg-ink-800">
-          {mode !== 'locating' && <ZoneMap center={mapCenter} pins={pins} onSelect={(id) => { setGroup(null); setSelected(id); }} onSelectGroup={(ids) => { setSelected(null); setGroup(ids); }} />}
+          {mode !== 'locating' && <ZoneMap center={mapCenter} pins={pins} onMoveEnd={(c) => setMapAt(c)} onSelect={(id) => { setGroup(null); setSelected(id); }} onSelectGroup={(ids) => { setSelected(null); setGroup(ids); }} />}
           <p className="absolute left-3 top-3 bg-ink-900/90 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-brand-300">Zonas aproximadas de ~5 km</p>
+          {moved && (
+            <button type="button" onClick={searchHere} disabled={loading}
+              className="btn-gold absolute left-1/2 top-12 h-10 min-h-10 -translate-x-1/2 shadow-xl">
+              Buscar en esta zona
+            </button>
+          )}
           {current && !group && (
             <div className="absolute inset-x-3 bottom-3"><ResultCard r={current} /></div>
           )}
@@ -230,7 +270,7 @@ export function ExploreClient({ cities, defaultCityId, radii, defaultRadius, myI
       ) : (
         <ResultList results={visible} loading={loading || mode === 'locating'} />
       )}
-      {view === 'map' && mode === 'city' && <p className="muted text-sm">El mapa necesita tu ubicación. Mientras tanto te mostramos el listado de tu ciudad.</p>}
+      {view === 'map' && <p className="muted text-xs">Mueve el mapa a otro barrio o ciudad y pulsa «Buscar en esta zona». Siempre se muestran zonas aproximadas, nunca ubicaciones exactas.</p>}
     </div>
   );
 }

@@ -9,12 +9,14 @@ export type MapPin = { id: string; lat: number; lng: number; label: string; phot
  * Mapa con marcadores circulares en ZONAS APROXIMADAS (el servidor solo entrega puntos dentro de celdas de ~5 km).
  * Dibuja un círculo de ~2,5 km alrededor de cada punto para dejar claro que no es una posición exacta.
  */
-export function ZoneMap({ center, pins, onSelect, onSelectGroup, className = '' }: {
+export function ZoneMap({ center, pins, onSelect, onSelectGroup, onMoveEnd, className = '' }: {
   center: { lat: number; lng: number; zoom: number };
   pins: MapPin[];
   onSelect?: (id: string) => void;
   /** Varias personas en la misma zona: se agrupan en un solo marcador con el número. */
   onSelectGroup?: (ids: string[]) => void;
+  /** Se llama al terminar de mover o acercar el mapa, con su nuevo centro. */
+  onMoveEnd?: (c: { lat: number; lng: number; zoom: number }) => void;
   className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -25,6 +27,8 @@ export function ZoneMap({ center, pins, onSelect, onSelectGroup, className = '' 
   onSelectRef.current = onSelect;
   const onGroupRef = useRef(onSelectGroup);
   onGroupRef.current = onSelectGroup;
+  const onMoveRef = useRef(onMoveEnd);
+  onMoveRef.current = onMoveEnd;
   const pinsRef = useRef(pins);
   pinsRef.current = pins;
 
@@ -47,6 +51,10 @@ export function ZoneMap({ center, pins, onSelect, onSelectGroup, className = '' 
       });
       map.addControl(new maplibre.NavigationControl({ showCompass: false }), 'top-right');
       mapRef.current = map;
+      map.on('moveend', () => {
+        const c = map.getCenter();
+        onMoveRef.current?.({ lat: c.lat, lng: c.lng, zoom: map.getZoom() });
+      });
       map.on('load', () => drawPins());
       drawPins(); // los marcadores no dependen del estilo; se dibujan de inmediato
     })();
@@ -55,6 +63,11 @@ export function ZoneMap({ center, pins, onSelect, onSelectGroup, className = '' 
   }, []);
 
   useEffect(() => { drawPins(); }); // tras cada render
+
+  // Si cambia el centro pedido (otra ciudad, volver a mi zona), el mapa se desplaza.
+  useEffect(() => {
+    mapRef.current?.flyTo({ center: [center.lng, center.lat], zoom: center.zoom, essential: true });
+  }, [center.lat, center.lng, center.zoom]);
 
   function drawPins() {
     const map = mapRef.current; const maplibre = lib.current;

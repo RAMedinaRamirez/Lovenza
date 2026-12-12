@@ -143,3 +143,39 @@ test('ubicación exacta compartida: solo con consentimiento, solo para esa perso
     await db.as(ana, `select public.revoke_location_share($1)`, [share]);
     assert.match(await db.asFails(luis, `select * from public.get_shared_location($1)`, [ana]), /no_active_share/);
   }));
+
+test('buscar en esta zona: solo perfiles aprobados, punto ajustado a la celda y mismos filtros', () =>
+  withTx(async (db) => {
+    const P = { lat: 3.4372, lng: -76.5225 }; // Cali: lejos de Bogotá
+    const ana = await db.createAvailableWoman({ name: 'Ana', ...P, lookingFor: ['friendship'] });
+    const draft = await db.createUser({ gender: 'man', name: 'Draft' });
+    const tomas = await db.createUser({ gender: 'man', name: 'Tomas', approved: true });
+    const area = (uid, lat, lng, extra = '') => db.as(uid,
+      `select display_name, distance_km, display_lat, display_lng from public.search_area_profiles($1, $2, 10${extra})`, [lat, lng]);
+
+    assert.match(await db.asFails(draft, `select * from public.search_area_profiles(3.43, -76.52)`), /profile_not_approved/);
+    assert.match(await db.asFails(tomas, `select * from public.search_area_profiles(95, -76.52)`), /invalid_coordinates/);
+    assert.match(await db.asFails(tomas, `select * from public.search_area_profiles(3.43, -76.52, 7)`), /invalid_radius/);
+
+    // Sin ubicación propia también funciona, pero sin distancia.
+    const rows = await area(tomas, P.lat, P.lng);
+    const hit = rows.find((r) => r.display_name === 'Ana');
+    assert.ok(hit, 'Ana debe aparecer al buscar en su zona');
+    assert.equal(hit.distance_km, null);
+    // El punto mostrado no es la posición exacta.
+    assert.ok(Math.abs(hit.display_lat - P.lat) > 0 || Math.abs(hit.display_lng - P.lng) > 0);
+
+    // Con ubicación propia en Bogotá: distancia en tramos de 5 km desde su zona.
+    await db.placeUser(tomas, 4.6486, -74.0628);
+    const far = (await area(tomas, P.lat, P.lng)).find((r) => r.display_name === 'Ana');
+    assert.ok(far.distance_km > 200 && far.distance_km % 5 === 0);
+
+    // Mover el punto dentro de la misma celda no cambia el resultado (no sirve para triangular).
+    const a = (await area(tomas, P.lat, P.lng)).map((r) => r.display_name).sort();
+    const b = (await area(tomas, P.lat + 0.004, P.lng - 0.004)).map((r) => r.display_name).sort();
+    assert.deepEqual(a, b);
+
+    // Mismos filtros que la búsqueda cercana.
+    assert.equal((await area(tomas, P.lat, P.lng, `, p_looking_for => array['casual']`)).some((r) => r.display_name === 'Ana'), false);
+    void ana;
+  }));
