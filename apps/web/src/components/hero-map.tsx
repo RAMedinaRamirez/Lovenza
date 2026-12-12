@@ -8,15 +8,15 @@ export function HeroMap() {
       <svg viewBox="0 0 100 125" className="absolute inset-0 h-full w-full" preserveAspectRatio="none">
         <defs>
           <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
-            <path d="M10 0H0V10" fill="none" stroke="#c9a24a" strokeOpacity="0.08" strokeWidth="0.3" />
+            <path d="M10 0H0V10" fill="none" stroke="#c69a42" strokeOpacity="0.08" strokeWidth="0.3" />
           </pattern>
         </defs>
         <rect width="100" height="125" fill="url(#grid)" />
-        <path d="M-5 40 L105 70" stroke="#c9a24a" strokeOpacity="0.35" strokeWidth="0.6" />
-        <path d="M30 -5 L52 130" stroke="#c9a24a" strokeOpacity="0.35" strokeWidth="0.8" />
-        <path d="M-5 95 L105 85" stroke="#c9a24a" strokeOpacity="0.25" strokeWidth="0.5" />
-        <path d="M80 -5 L70 130" stroke="#c9a24a" strokeOpacity="0.25" strokeWidth="0.4" />
-        <path d="M70 0 C 80 30, 90 40, 100 45" fill="none" stroke="#c9a24a" strokeOpacity="0.3" strokeWidth="0.4" strokeDasharray="1 1" />
+        <path d="M-5 40 L105 70" stroke="#c69a42" strokeOpacity="0.35" strokeWidth="0.6" />
+        <path d="M30 -5 L52 130" stroke="#c69a42" strokeOpacity="0.35" strokeWidth="0.8" />
+        <path d="M-5 95 L105 85" stroke="#c69a42" strokeOpacity="0.25" strokeWidth="0.5" />
+        <path d="M80 -5 L70 130" stroke="#c69a42" strokeOpacity="0.25" strokeWidth="0.4" />
+        <path d="M70 0 C 80 30, 90 40, 100 45" fill="none" stroke="#c69a42" strokeOpacity="0.3" strokeWidth="0.4" strokeDasharray="1 1" />
       </svg>
       {pins.map((p) => (
         <div key={p.l} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${p.x}%`, top: `${p.y}%` }}>

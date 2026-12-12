@@ -70,16 +70,6 @@ export const searchFiltersSchema = z.object({
   only_available_now: z.boolean().default(false),
 }).refine((f) => f.min_age <= f.max_age, { message: 'Rango de edad no válido', path: ['max_age'] });
 
-export const contactRequestSchema = z.object({
-  recipient_id: z.string().uuid(),
-  message: z.string().trim().max(300).optional(),
-});
-
-export const messageSchema = z.object({
-  conversation_id: z.string().uuid(),
-  body: z.string().trim().min(1).max(2000),
-});
-
 export const reportSchema = z.object({
   target_user_id: z.string().uuid(),
   message_id: z.string().uuid().optional(),

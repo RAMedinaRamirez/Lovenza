@@ -20,7 +20,7 @@ export function AvailabilityBadge({ status }: { status: string | null | undefine
 export function VerifiedBadge({ compact = false }: { compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-600 dark:text-brand-300" title="Selfie verificada por el equipo">
-      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#C9A24A" d="M12 1l2.6 2.2 3.4-.4.9 3.3 3 1.7-1.3 3.2 1.3 3.2-3 1.7-.9 3.3-3.4-.4L12 23l-2.6-2.2-3.4.4-.9-3.3-3-1.7L3.4 13 2.1 9.8l3-1.7.9-3.3 3.4.4z" /><path d="M8 12.5l2.7 2.7L16.5 9.5" fill="none" stroke="#0c0c0b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#c69a42" d="M12 1l2.6 2.2 3.4-.4.9 3.3 3 1.7-1.3 3.2 1.3 3.2-3 1.7-.9 3.3-3.4-.4L12 23l-2.6-2.2-3.4.4-.9-3.3-3-1.7L3.4 13 2.1 9.8l3-1.7.9-3.3 3.4.4z" /><path d="M8 12.5l2.7 2.7L16.5 9.5" fill="none" stroke="#14110e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
       {compact ? <span className="sr-only">Verificado</span> : 'Verificado'}
     </span>
   );

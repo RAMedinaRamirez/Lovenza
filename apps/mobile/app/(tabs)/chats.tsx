@@ -33,7 +33,7 @@ export default function Chats() {
       return {
         id: m.conversation_id,
         name: (ppl ?? []).find((p) => p.id === oid)?.display_name ?? 'Conversación',
-        last: last ? (last.body ?? '📷 Foto') : 'Sin mensajes aún',
+        last: last ? (last.body ?? 'Foto') : 'Sin mensajes todavía',
         unread: !!(c?.last_message_at && (!m.last_read_at || c.last_message_at > m.last_read_at)),
         closed: !!c?.closed_at,
         at: c?.last_message_at ?? '',

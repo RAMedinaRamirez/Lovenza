@@ -24,7 +24,6 @@ apps/mobile     Expo / React Native (paso 4)
 packages/types       Tipos de dominio compartidos
 packages/validation  Esquemas zod (registro, filtros, imágenes…)
 packages/utils       Mensajes de error es/en/pt, formatos, mercados
-packages/ui          Tokens de diseño
 supabase/migrations  Esquema, RLS, funciones RPC, almacenamiento, configuración
 supabase/seed        Datos de demostración (is_demo = true)
 supabase/tests       Pruebas de privacidad y permisos contra PostgreSQL real
