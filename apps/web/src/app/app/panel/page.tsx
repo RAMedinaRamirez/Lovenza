@@ -41,7 +41,7 @@ export default async function PanelPage() {
         approved={profile.status === 'approved'}
         shares={(shares ?? []).map((s) => ({ id: s.id, name: names[s.viewer_id] ?? 'Alguien', expiresAt: s.expires_at }))}
       />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-3">
         <Link href="/app/solicitudes" className="card flex items-center justify-between hover:border-brand-500">
           <span><span className="label">Solicitudes pendientes</span><span className="font-display text-4xl">{pending ?? 0}</span></span>
           <span className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-600 dark:text-brand-300">Revisar</span>
@@ -49,6 +49,10 @@ export default async function PanelPage() {
         <Link href="/app/creditos" className="card flex items-center justify-between hover:border-brand-500">
           <span><span className="label">Créditos promocionales</span><span className="font-display text-4xl">{wallet?.balance ?? 0}</span></span>
           <span className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-600 dark:text-brand-300">Destacar perfil</span>
+        </Link>
+        <Link href="/app/eventos" className="card flex items-center justify-between hover:border-brand-500">
+          <span><span className="label">Planes en tu ciudad</span><span className="font-display text-2xl">Café, cultura, baile</span></span>
+          <span className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-600 dark:text-brand-300">Ver</span>
         </Link>
       </div>
     </div>

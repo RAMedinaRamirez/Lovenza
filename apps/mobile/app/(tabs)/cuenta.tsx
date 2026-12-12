@@ -14,9 +14,11 @@ export default function Account() {
       <Text style={s.muted}>Estado del perfil: {me?.status === 'approved' ? 'aprobado' : me?.status === 'pending_review' ? 'en revisión' : me?.status}</Text>
       {!!WEB_URL && (
         <>
-          <Text style={[s.muted, { marginTop: 8 }]}>Por ahora la edición de perfil, fotos, créditos y ajustes de privacidad se hacen en la web.</Text>
+          <Text style={[s.muted, { marginTop: 8 }]}>Por ahora la edición de perfil, fotos, verificación con selfie, créditos, nuevos planes y privacidad se hacen en la web.</Text>
           <Button kind="secondary" title="Editar perfil y fotos" onPress={() => web('/app/mi-perfil')} />
-          <Button kind="secondary" title="Créditos y referidos" onPress={() => web('/app/creditos')} />
+          <Button kind="secondary" title="Verificarme con selfie" onPress={() => web('/app/mi-perfil')} />
+          <Button kind="secondary" title="Destacar mi perfil (créditos)" onPress={() => web('/app/creditos')} />
+          <Button kind="secondary" title="Proponer un plan" onPress={() => web('/app/eventos/nuevo')} />
           <Button kind="secondary" title="Privacidad y cuenta" onPress={() => web('/app/ajustes')} />
           <Button kind="ghost" title="Términos y privacidad" onPress={() => web('/legal/privacidad')} />
         </>

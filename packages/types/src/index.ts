@@ -32,6 +32,7 @@ export interface Profile {
   accepts_requests_from: RequestPolicy;
   is_demo: boolean;
   last_active_at: string | null;
+  selfie_verified_at?: string | null;
 }
 
 /** Resultado de search_nearby_profiles: solo datos aproximados, nunca coordenadas exactas. */
@@ -65,6 +66,8 @@ export interface ProfileCard {
   city: string | null;
   languages: string[];
   looking_for: LookingFor[];
+  selfie_verified?: boolean;
+  is_boosted?: boolean;
   last_active_at: 'online' | 'today' | 'earlier';
   availability: AvailabilityStatus | null;
   photos: string[];
@@ -117,4 +120,26 @@ export type ApiErrorCode =
   | 'recently_rejected' | 'duplicate_request' | 'request_not_found' | 'request_not_pending'
   | 'blocked' | 'no_open_conversation' | 'no_active_share' | 'invalid_duration'
   | 'insufficient_credits' | 'profile_not_found' | 'profile_not_approved' | 'primary_photo_required'
-  | 'identity_not_verified' | 'invalid_storage_path' | 'request_already_received';
+  | 'identity_not_verified' | 'invalid_storage_path' | 'request_already_received'
+  | 'event_not_found' | 'event_full' | 'invalid_event_date';
+
+export type EventCategory = 'coffee' | 'culture' | 'sports' | 'music' | 'food' | 'outdoors' | 'games' | 'languages';
+export type EventStatus = 'pending' | 'published' | 'rejected' | 'cancelled';
+/** Fila de public.list_events (eventos sociales gratuitos en lugares públicos). */
+export interface EventRow {
+  id: string;
+  title: string;
+  description: string | null;
+  category: EventCategory;
+  venue: string;
+  starts_at: string;
+  ends_at: string | null;
+  capacity: number | null;
+  status: EventStatus;
+  attendee_count: number;
+  going: boolean;
+  is_mine: boolean;
+  creator_id: string;
+  creator_name: string;
+  city_name: string;
+}

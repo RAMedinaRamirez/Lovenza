@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 
-type Me = { id: string; display_name: string; gender: string; status: string } | null;
+type Me = { id: string; display_name: string; gender: string; status: string; city_id: number | null } | null;
 type Ctx = { session: Session | null; me: Me; loading: boolean; reload: () => Promise<void> };
 const AuthContext = createContext<Ctx>({ session: null, me: null, loading: true, reload: async () => {} });
 
@@ -13,7 +13,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function loadProfile(s: Session | null) {
     if (!s) { setMe(null); return; }
-    const { data } = await supabase.from('profiles').select('id, display_name, gender, status').eq('id', s.user.id).maybeSingle();
+    const { data } = await supabase.from('profiles').select('id, display_name, gender, status, city_id').eq('id', s.user.id).maybeSingle();
     setMe((data as Me) ?? null);
   }
 

@@ -49,6 +49,8 @@ export const es = {
       ['¿Alguien puede ver dónde vivo?', 'No. Solo se muestra una zona aproximada de unos 5 km y una distancia redondeada.'],
       ['¿Qué son los créditos?', 'Puntos promocionales para destacar tu perfil. No tienen valor en dinero ni se pueden transferir.'],
       ['¿Puedo desaparecer del mapa?', 'Sí, al instante. Desactiva tu disponibilidad u oculta tu perfil.'],
+      ['¿Qué significa la insignia dorada?', 'Que la persona se verificó con una selfie haciendo un gesto al azar y el equipo confirmó que es quien aparece en sus fotos.'],
+      ['¿Qué son los planes?', 'Encuentros gratuitos en lugares públicos de tu ciudad: un café, una caminata, una clase de baile. El equipo revisa cada plan antes de publicarlo.'],
     ],
   },
   footer: { privacy: 'Política de privacidad', terms: 'Términos y condiciones', contact: 'Contacto y soporte', rights: 'Todos los derechos reservados.' },

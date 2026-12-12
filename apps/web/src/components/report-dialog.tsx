@@ -8,14 +8,14 @@ const REASONS: [string, string][] = [
   ['underage', 'Posible menor de edad'], ['inappropriate_content', 'Contenido inapropiado'], ['scam', 'Estafa'], ['other', 'Otro'],
 ];
 
-export function ReportButton({ targetUserId, messageId, label = 'Reportar', className = 'btn-ghost' }: { targetUserId: string; messageId?: string; label?: string; className?: string }) {
+export function ReportButton({ targetUserId, messageId, eventId, label = 'Reportar', className = 'btn-ghost' }: { targetUserId: string; messageId?: string; eventId?: string; label?: string; className?: string }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const [done, setDone] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
   async function submit(form: FormData) {
     const me = (await supabaseBrowser().auth.getUser()).data.user;
-    const parsed = reportSchema.safeParse({ target_user_id: targetUserId, message_id: messageId, reason: form.get('reason'), details: String(form.get('details') ?? '') || undefined });
+    const parsed = reportSchema.safeParse({ target_user_id: targetUserId, message_id: messageId, event_id: eventId, reason: form.get('reason'), details: String(form.get('details') ?? '') || undefined });
     if (!parsed.success || !me) { setErr('Elige un motivo.'); return; }
     const { error } = await supabaseBrowser().from('reports').insert({ ...parsed.data, reporter_id: me.id });
     if (error) setErr('No se pudo enviar el reporte.'); else setDone(true);

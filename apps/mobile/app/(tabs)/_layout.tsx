@@ -13,6 +13,7 @@ export default function TabsLayout() {
   return (
     <Tabs screenOptions={{ tabBarActiveTintColor: colors.gold, headerTitleStyle: { fontWeight: '600', fontFamily: 'serif' }, tabBarInactiveTintColor: colors.muted, tabBarStyle: { backgroundColor: colors.ink, borderTopColor: colors.ink }, headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.ink }}>
       <Tabs.Screen name="explorar" options={{ title: 'Explorar', tabBarIcon: icon('◎'), }} />
+      <Tabs.Screen name="planes" options={{ title: 'Planes', tabBarIcon: icon('✦') }} />
       <Tabs.Screen name="panel" options={{ title: 'Mi panel', tabBarIcon: icon('◉'), }} />
       <Tabs.Screen name="solicitudes" options={{ title: 'Solicitudes', tabBarIcon: icon('✉') }} />
       <Tabs.Screen name="chats" options={{ title: 'Chats', tabBarIcon: icon('💬') }} />

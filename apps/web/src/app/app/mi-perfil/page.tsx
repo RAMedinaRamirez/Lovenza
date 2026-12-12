@@ -4,16 +4,18 @@ import { signPhotos } from '@/lib/photos';
 import { ProfileEditor } from './profile-editor';
 import { PhotoManager } from './photo-manager';
 import { SubmitForReview } from './submit-review';
+import { SelfieVerification } from './selfie-verification';
 
 export const metadata = { title: 'Mi perfil' };
 
 export default async function MyProfilePage() {
   const { supabase, user, profile } = await getMe();
-  const [cities, interests, { data: mine }, { data: photos }] = await Promise.all([
+  const [cities, interests, { data: mine }, { data: photos }, { data: selfie }] = await Promise.all([
     getCities(),
     getInterests(),
     supabase.from('profile_interests').select('interest_id').eq('user_id', user.id),
     supabase.from('profile_photos').select('id, storage_path, is_primary, position, moderation_status').eq('user_id', user.id).order('position'),
+    supabase.from('selfie_verifications').select('status, submitted_at, notes').eq('user_id', user.id).not('submitted_at', 'is', null).order('submitted_at', { ascending: false }).limit(1).maybeSingle(),
   ]);
   const urls = await signPhotos(supabase, (photos ?? []).map((p) => p.storage_path));
 
@@ -26,6 +28,7 @@ export default async function MyProfilePage() {
       </div>
       {<SubmitForReview status={profile.status} hasPrimary={(photos ?? []).some((p) => p.is_primary)} />}
       <PhotoManager userId={user.id} photos={(photos ?? []).map((p) => ({ ...p, url: urls[p.storage_path] }))} />
+      <SelfieVerification userId={user.id} verified={!!profile.selfie_verified_at} last={selfie ?? null} />
       <ProfileEditor
         profile={profile}
         cities={cities}

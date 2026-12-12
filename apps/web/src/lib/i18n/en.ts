@@ -51,6 +51,8 @@ export const en: Dictionary = {
       ['Can anyone see where I live?', 'No. Only an approximate ~5 km area and a rounded distance are shown.'],
       ['What are credits?', 'Promotional points to highlight your profile. They have no cash value and cannot be transferred.'],
       ['Can I disappear from the map?', 'Yes, instantly. Turn off availability or hide your profile.'],
+      ['What does the gold badge mean?', 'The person verified with a selfie doing a random gesture, and our team confirmed they match their photos.'],
+      ['What are plans?', 'Free meetups in public places in your city: a coffee, a hike, a dance class. Our team reviews every plan before it goes live.'],
     ],
   },
   footer: { privacy: 'Privacy policy', terms: 'Terms and conditions', contact: 'Contact and support', rights: 'All rights reserved.' },

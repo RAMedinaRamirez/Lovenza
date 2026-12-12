@@ -51,6 +51,8 @@ export const pt: Dictionary = {
       ['Alguém pode ver onde eu moro?', 'Não. Só aparece uma região aproximada de ~5 km e uma distância arredondada.'],
       ['O que são créditos?', 'Pontos promocionais para destacar seu perfil. Não têm valor em dinheiro nem podem ser transferidos.'],
       ['Posso sumir do mapa?', 'Sim, na hora. Desative sua disponibilidade ou oculte seu perfil.'],
+      ['O que significa o selo dourado?', 'Que a pessoa se verificou com uma selfie fazendo um gesto aleatório e a equipe confirmou que é quem aparece nas fotos.'],
+      ['O que são os planos?', 'Encontros gratuitos em lugares públicos da sua cidade: um café, uma caminhada, uma aula de dança. A equipe revisa cada plano antes de publicar.'],
     ],
   },
   footer: { privacy: 'Política de privacidade', terms: 'Termos e condições', contact: 'Contato e suporte', rights: 'Todos os direitos reservados.' },

@@ -105,9 +105,11 @@ test('flujo completo: explorar → solicitud → aceptar → chat → desactivar
   assert.match(andres.url(), /\/app\/explorar/);
   await andres.getByText(/personas? cerca de ti/).waitFor();
   // Los marcadores del mapa se dibujan aunque el proveedor de teselas no responda.
-  await andres.getByRole('button', { name: 'Ver Valentina' }).waitFor();
-  await andres.getByRole('button', { name: 'Ver Valentina' }).dispatchEvent('click'); // los pines pueden solaparse en la misma zona
-  await andres.getByRole('link', { name: 'Ver perfil' }).waitFor();
+  // Valentina aparece como pin propio o dentro de un grupo de la misma zona.
+  const pin = andres.getByRole('button', { name: /Valentina/ }).first();
+  await pin.waitFor();
+  await pin.dispatchEvent('click');
+  await andres.getByRole('link', { name: 'Ver perfil' }).first().waitFor();
   await shot(andres, '02-explorar-mapa');
   await andres.getByRole('button', { name: 'Listado' }).click();
   await andres.getByRole('link', { name: /Valentina, \d+/ }).waitFor();
@@ -186,6 +188,59 @@ test('filtros inclusivos: Sam (no binarie) ve perfiles diversos y filtra por lo 
   await sam.getByText(/Mujer trans/).first().waitFor();
   await shot(sam, '06c-perfil');
   await sam.context().close();
+});
+
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYPj/HwADAgH/jkQ0WQAAAABJRU5ErkJggg==', 'base64');
+
+test('planes y selfie: apuntarse, proponer un plan y verificarse; el equipo publica y verifica', async () => {
+  const sam = await newPage();
+  await login(sam, 'sam');
+  await sam.goto('/app/eventos');
+  await sam.getByRole('heading', { name: 'Café y conversación en Usaquén' }).waitFor();
+  await shot(sam, '11-planes');
+  const cafe = sam.locator('li', { has: sam.getByRole('heading', { name: 'Café y conversación en Usaquén' }) });
+  if (await cafe.getByRole('button', { name: 'Me apunto' }).count()) {
+    await cafe.getByRole('button', { name: 'Me apunto' }).click();
+  }
+  await cafe.getByText('Vas a ir').waitFor();
+  if (!(await cafe.getByRole('list', { name: 'Asistentes' }).count())) await cafe.getByRole('button', { name: 'Quién va' }).click();
+  await cafe.getByRole('list', { name: 'Asistentes' }).getByText('Valentina').waitFor();
+
+  await sam.goto('/app/eventos/nuevo');
+  await sam.getByRole('button', { name: 'Juegos' }).click();
+  await sam.getByLabel('Título').fill('Noche de juegos de mesa');
+  await sam.getByLabel('Lugar público').fill('Biblioteca Luis Ángel Arango, cafetería');
+  const d = new Date(Date.now() + 3 * 864e5);
+  await sam.getByLabel('Fecha y hora').fill(`${d.toISOString().slice(0, 10)}T18:00`);
+  await sam.getByRole('button', { name: 'Enviar a revisión' }).click();
+  await sam.waitForURL(/\/app\/eventos$/);
+  await sam.getByRole('button', { name: 'Mis planes' }).click();
+  await sam.getByText(/En revisión/).first().waitFor();
+
+  const camila = await newPage({ geo: false });
+  await login(camila, 'camila');
+  await camila.goto('/app/mi-perfil');
+  await camila.getByRole('button', { name: 'Verificarme' }).click();
+  await camila.getByText('Tu gesto').waitFor();
+  await shot(camila, '12-selfie');
+  await camila.locator('input[type=file][capture]').setInputFiles({ name: 'selfie.png', mimeType: 'image/png', buffer: PNG });
+  await camila.getByText('Recibimos tu selfie').waitFor();
+
+  const admin = await newPage({ geo: false });
+  await login(admin, 'admin');
+  await admin.goto('/admin/eventos');
+  const plan = admin.locator('li', { has: admin.getByRole('heading', { name: 'Noche de juegos de mesa' }) });
+  await plan.getByRole('button', { name: 'Publicar' }).click();
+  await admin.getByText('No hay planes pendientes.').waitFor();
+  await admin.goto('/admin/selfies');
+  await admin.getByText('Gesto pedido').first().waitFor();
+  await shot(admin, '13-admin-selfies');
+  await admin.getByRole('button', { name: 'Verificar' }).first().click();
+  await admin.getByText('No hay selfies pendientes.').waitFor();
+
+  await camila.goto('/app/mi-perfil');
+  await camila.locator('#selfie-title').locator('..').getByText('Verificado').waitFor();
+  for (const p of [sam, camila, admin]) await p.context().close();
 });
 
 test('administración: aprobar perfil, ajustar créditos y auditoría; usuarios normales no entran', async () => {

@@ -30,6 +30,9 @@ const MESSAGES: Record<ApiErrorCode, Record<Locale, string>> = {
   primary_photo_required: { es: 'Sube una foto principal antes de enviar tu perfil.', en: 'Upload a main photo first.', pt: 'Envie uma foto principal primeiro.' },
   identity_not_verified: { es: 'La identidad no está verificada.', en: 'Identity is not verified.', pt: 'Identidade não verificada.' },
   invalid_storage_path: { es: 'Archivo no válido.', en: 'Invalid file.', pt: 'Arquivo inválido.' },
+  event_not_found: { es: 'Este evento ya no está disponible.', en: 'This event is no longer available.', pt: 'Este evento não está mais disponível.' },
+  event_full: { es: 'El evento ya no tiene cupos.', en: 'The event is full.', pt: 'O evento está lotado.' },
+  invalid_event_date: { es: 'Elige una fecha entre 30 minutos y 60 días desde ahora.', en: 'Pick a date between 30 minutes and 60 days from now.', pt: 'Escolha uma data entre 30 minutos e 60 dias a partir de agora.' },
   request_already_received: { es: 'Esta persona ya te envió una solicitud. Revísala en Solicitudes.', en: 'This person already sent you a request. Check Requests.', pt: 'Esta pessoa já enviou uma solicitação. Veja em Solicitações.' },
 };
 

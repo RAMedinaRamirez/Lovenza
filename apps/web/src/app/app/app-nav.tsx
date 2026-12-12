@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { IconChat, IconHeart, IconInbox, IconMap, IconPulse, IconSettings, IconStar, IconUser } from '@/components/icons';
+import { IconCalendar, IconChat, IconHeart, IconInbox, IconMap, IconPulse, IconSettings, IconStar, IconUser } from '@/components/icons';
 
 type Item = { href: string; label: string; icon: React.ReactNode; badge?: number };
 
@@ -10,6 +10,7 @@ export function AppNav({ pendingRequests, unread }: { pendingRequests: number; u
   // Mismo menú para todas las personas.
   const items: Item[] = [
     { href: '/app/explorar', label: 'Explorar', icon: <IconMap /> },
+    { href: '/app/eventos', label: 'Planes', icon: <IconCalendar /> },
     { href: '/app/panel', label: 'Mi panel', icon: <IconPulse /> },
     { href: '/app/solicitudes', label: 'Solicitudes', icon: <IconInbox />, badge: pendingRequests },
     { href: '/app/chats', label: 'Chats', icon: <IconChat />, badge: unread },
@@ -28,7 +29,7 @@ export function AppNav({ pendingRequests, unread }: { pendingRequests: number; u
       href={i.href}
       aria-current={isActive(i.href) ? 'page' : undefined}
       className={mobile
-        ? `relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] ${isActive(i.href) ? 'font-semibold text-ink-900 dark:text-brand-300' : 'muted'}`
+        ? `relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[10px] ${isActive(i.href) ? 'font-semibold text-ink-900 dark:text-brand-300' : 'muted'}`
         : `relative flex min-h-11 items-center gap-3 border-l-2 px-3 text-xs uppercase tracking-[0.16em] ${isActive(i.href) ? 'border-brand-500 font-semibold text-ink-900 dark:text-brand-300' : 'border-transparent text-ink-500 hover:text-ink-900 dark:text-ink-300 dark:hover:text-white'}`}
     >
       {i.icon}

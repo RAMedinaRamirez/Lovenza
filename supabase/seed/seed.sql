@@ -113,3 +113,57 @@ begin
     end if;
   end loop;
 end $$;
+
+-- ----------------------------------------------------------------------------
+-- Funciones nuevas (2026-12-13): selfies verificadas, perfiles destacados y eventos demo.
+-- Idempotente: se puede volver a ejecutar sin duplicar datos.
+-- ----------------------------------------------------------------------------
+do $$
+declare
+  u record;
+  v_ev uuid;
+  e record;
+begin
+  -- Selfie verificada para varios perfiles demo.
+  update public.profiles p set selfie_verified_at = coalesce(p.selfie_verified_at, now())
+  from auth.users au
+  where au.id = p.id and au.email in ('demo.valentina@demo.lovenza.invalid', 'demo.sam@demo.lovenza.invalid',
+    'demo.andres@demo.lovenza.invalid', 'demo.mariana@demo.lovenza.invalid', 'demo.luciana@demo.lovenza.invalid');
+
+  -- Perfiles destacados (renovados por 30 días cada vez que se ejecuta).
+  for u in select au.id from auth.users au
+           where au.email in ('demo.camila@demo.lovenza.invalid', 'demo.sam@demo.lovenza.invalid', 'demo.isabella@demo.lovenza.invalid')
+  loop
+    if not exists (select 1 from public.profile_boosts b where b.user_id = u.id and b.ends_at > now() + interval '1 day') then
+      insert into public.profile_boosts (user_id, ends_at, credits_spent) values (u.id, now() + interval '30 days', 50);
+    end if;
+  end loop;
+
+  -- Eventos y planes demo (encuentros gratuitos en lugares públicos).
+  for e in select * from (values
+    ('valentina', 'Bogotá',   'Café y conversación en Usaquén', 'Un café tranquilo para conocer gente nueva. Cada quien paga lo suyo.', 'coffee', 'Parque de Usaquén, costado norte', 2, 12, 16),
+    ('sam',       'Bogotá',   'Cine de autor y charla después', 'Vemos la película de la Cinemateca y luego comentamos en la plazoleta.', 'culture', 'Cinemateca de Bogotá', 4, 10, 19),
+    ('andres',    'Bogotá',   'Caminata a la Quebrada La Vieja', 'Subida suave de mañana. Trae agua y zapatos cómodos.', 'outdoors', 'Entrada Quebrada La Vieja, Av. Circunvalar', 6, 15, 7),
+    ('mariana',   'Bogotá',   'Intercambio de idiomas', 'Español, inglés y portugués en mesas por idioma.', 'languages', 'Biblioteca Virgilio Barco, cafetería', 3, 20, 17),
+    ('isabella',  'Medellín', 'Salsa en el parque', 'Clase abierta para principiantes y luego bailamos.', 'music', 'Parque Lleras, tarima central', 5, 30, 20),
+    ('santiago',  'Medellín', 'Ruta gastronómica por Laureles', 'Probamos arepas y postres en tres sitios del barrio.', 'food', 'Primer Parque de Laureles', 8, 8, 13)
+  ) as t(slug, city, title, descr, cat, venue, in_days, cap, hr)
+  loop
+    select au.id into u from auth.users au where au.email = 'demo.' || e.slug || '@demo.lovenza.invalid';
+    if u.id is null then continue; end if;
+    if exists (select 1 from public.events ev where ev.creator_id = u.id and ev.title = e.title and ev.starts_at > now()) then continue; end if;
+    insert into public.events (creator_id, city_id, title, description, category, venue, starts_at, capacity, status, moderated_at)
+    values (u.id, (select id from public.cities where name = e.city), e.title, e.descr, e.cat, e.venue,
+            (date_trunc('day', now() at time zone 'America/Bogota') + make_interval(days => e.in_days, hours => e.hr)) at time zone 'America/Bogota',
+            e.cap, 'published', now())
+    returning id into v_ev;
+    insert into public.event_attendees (event_id, user_id) values (v_ev, u.id);
+    -- Algunas personas demo ya se apuntaron.
+    insert into public.event_attendees (event_id, user_id)
+    select v_ev, p.id from public.profiles p join auth.users au on au.id = p.id
+    where p.is_demo and p.status = 'approved' and p.city_id = (select id from public.cities where name = e.city)
+      and p.id <> u.id and au.email not like 'demo.admin%'
+    order by md5(p.id::text || e.title) limit 2
+    on conflict do nothing;
+  end loop;
+end $$;

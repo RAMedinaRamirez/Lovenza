@@ -33,3 +33,11 @@
 - [ ] La portada usa ilustraciones tipográficas; cambiarlas por fotografías con licencia y personas modelo que den su consentimiento.
 - [ ] La app móvil aún no permite editar identidad, orientación ni "quiero conocer a" (se hace en la web).
 - [ ] Pines del mapa que caen en la misma zona se solapan; agruparlos (clustering).
+
+## Selfies, planes y destacados (2026-12-13)
+
+- [ ] Verificación con selfie: hoy la compara una persona del equipo; se puede sumar un proveedor de prueba de vida
+      (p. ej. Veriff, Truora en Colombia) más adelante.
+- [ ] Borrar las selfies del almacenamiento tras la revisión (hoy quedan en el bucket privado `selfies`).
+- [ ] Planes: proponer y editar desde la app móvil (hoy se proponen en la web); recordatorio el día del plan.
+- [ ] Planes: ajuste `events.auto_publish` está en falso; mantenerlo así salvo que haya moderación automática de texto.

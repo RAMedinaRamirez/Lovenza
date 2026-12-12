@@ -4,7 +4,7 @@ import type { ProfileCard } from '@lovenza/types';
 import { genderLabel, lookingForLabel, orientationLabel } from '@lovenza/utils';
 import { getMe } from '@/lib/me';
 import { signPhotos } from '@/lib/photos';
-import { AvailabilityBadge } from '@/components/avatar';
+import { AvailabilityBadge, VerifiedBadge } from '@/components/avatar';
 import { IconBack } from '@/components/icons';
 import { ProfileActions } from './profile-actions';
 
@@ -51,7 +51,11 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
         <p className="kicker">{[genderLabel(card.gender), card.pronouns, card.orientation ? orientationLabel(card.orientation) : null].filter(Boolean).join(' · ')}</p>
         <h1 className="font-display text-5xl">{card.display_name}, <em className="text-brand-600 dark:text-brand-300">{card.age}</em></h1>
         <p className="muted text-xs uppercase tracking-[0.18em]">{[card.city, ACTIVE[card.last_active_at]].filter(Boolean).join(' · ')}</p>
-        <AvailabilityBadge status={card.availability} />
+        <div className="flex flex-wrap items-center gap-4">
+          <AvailabilityBadge status={card.availability} />
+          {card.selfie_verified && <VerifiedBadge />}
+          {card.is_boosted && <span className="bg-brand-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-ink-900">Destacado</span>}
+        </div>
       </div>
 
       {card.bio && <p className="border-l-2 border-brand-500 pl-5 font-display text-2xl italic leading-relaxed">{card.bio}</p>}

@@ -7,14 +7,14 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { signPhotos } from '@/lib/photos';
 import { getBrowserPosition } from '@/components/geo';
 import { ZoneMap } from '@/components/zone-map';
-import { Avatar, AvailabilityBadge } from '@/components/avatar';
+import { Avatar, AvailabilityBadge, VerifiedBadge } from '@/components/avatar';
 import { Alert } from '@/components/form-bits';
 import { IconList, IconMap, IconRefresh } from '@/components/icons';
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 type CityRow = { profile_id: string; display_name: string; age: number; city_name: string; primary_photo_path: string | null; availability: AvailabilityStatus; gender: GenderIdentity; looking_for: string[] };
-type Result = (NearbyProfile | (CityRow & { distance_km?: undefined; display_lat?: undefined; display_lng?: undefined })) & { photoUrl?: string };
+type Result = (NearbyProfile | (CityRow & { distance_km?: undefined; display_lat?: undefined; display_lng?: undefined; is_boosted?: undefined })) & { photoUrl?: string; verified?: boolean };
 
 export function ExploreClient({ cities, defaultCityId, radii, defaultRadius, myInterestedIn }: {
   cities: { id: number; name: string }[]; defaultCityId: number | null; radii: number[]; defaultRadius: number; myInterestedIn: GenderIdentity[];
@@ -31,16 +31,23 @@ export function ExploreClient({ cities, defaultCityId, radii, defaultRadius, myI
   const [orients, setOrients] = useState<SexualOrientation[]>([]);
   const [mutual, setMutual] = useState(true);
   const [showMore, setShowMore] = useState(false);
+  const [onlyVerified, setOnlyVerified] = useState(false);
   const [cityId, setCityId] = useState<number | null>(defaultCityId ?? cities[0]?.id ?? null);
   const [results, setResults] = useState<Result[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const [group, setGroup] = useState<string[] | null>(null);
   const [center, setCenter] = useState(LAUNCH_MARKET.mapCenter);
 
   const withPhotos = useCallback(async (rows: Result[]) => {
-    const urls = await signPhotos(supabase, rows.map((r) => r.primary_photo_path));
-    return rows.map((r) => ({ ...r, photoUrl: r.primary_photo_path ? urls[r.primary_photo_path] : undefined }));
+    const ids = rows.map((r) => r.profile_id);
+    const [urls, { data: ver }] = await Promise.all([
+      signPhotos(supabase, rows.map((r) => r.primary_photo_path)),
+      ids.length ? supabase.from('profiles').select('id').in('id', ids).not('selfie_verified_at', 'is', null) : Promise.resolve({ data: [] as { id: string }[] }),
+    ]);
+    const verified = new Set((ver ?? []).map((v) => v.id));
+    return rows.map((r) => ({ ...r, verified: verified.has(r.profile_id), photoUrl: r.primary_photo_path ? urls[r.primary_photo_path] : undefined }));
   }, [supabase]);
 
   // Lista vacía de géneros = todas las personas (el servidor no usa entonces mi preferencia guardada).
@@ -101,10 +108,12 @@ export function ExploreClient({ cities, defaultCityId, radii, defaultRadius, myI
     return center;
   }, [mode, results, center]);
 
-  const pins = results.filter((r) => r.display_lat != null).map((r) => ({
+  const visible = onlyVerified ? results.filter((r) => r.verified) : results;
+  const boosted = visible.filter((r) => r.is_boosted);
+  const pins = visible.filter((r) => r.display_lat != null).map((r) => ({
     id: r.profile_id, lat: r.display_lat!, lng: r.display_lng!, label: r.display_name, photoUrl: r.photoUrl, status: r.availability, selected: r.profile_id === selected,
   }));
-  const current = results.find((r) => r.profile_id === selected) ?? null;
+  const current = visible.find((r) => r.profile_id === selected) ?? null;
 
   const activeExtra = orients.length + (mutual ? 0 : 1);
 
@@ -115,7 +124,7 @@ export function ExploreClient({ cities, defaultCityId, radii, defaultRadius, myI
           <p className="kicker">Cerca de ti</p>
           <h1 className="mt-1 font-display text-4xl">Explorar</h1>
           <p className="muted mt-1 text-xs uppercase tracking-[0.18em]" aria-live="polite">
-            {mode === 'locating' ? 'Buscando tu zona…' : loading ? 'Actualizando…' : `${results.length} ${results.length === 1 ? 'persona' : 'personas'} ${mode === 'nearby' ? 'cerca de ti' : 'en tu ciudad'}`}
+            {mode === 'locating' ? 'Buscando tu zona…' : loading ? 'Actualizando…' : `${visible.length} ${visible.length === 1 ? 'persona' : 'personas'} ${mode === 'nearby' ? 'cerca de ti' : 'en tu ciudad'}`}
           </p>
         </div>
         <div className="flex gap-2">
@@ -158,6 +167,7 @@ export function ExploreClient({ cities, defaultCityId, radii, defaultRadius, myI
             <input aria-label="Edad máxima" type="number" min={18} max={99} value={maxAge} onChange={(e) => setMaxAge(Math.min(99, Number(e.target.value) || 99))} className="w-10 bg-transparent text-center" />
           </label>
           <button type="button" onClick={() => setOnlyNow((v) => !v)} aria-pressed={onlyNow} className={`chip ${onlyNow ? 'chip-active' : ''}`}>Disponibles ahora</button>
+          <button type="button" onClick={() => setOnlyVerified((v) => !v)} aria-pressed={onlyVerified} className={`chip ${onlyVerified ? 'chip-active' : ''}`}>Solo verificados</button>
           <button type="button" onClick={() => setShowMore((v) => !v)} aria-expanded={showMore} className="btn-ghost h-9 min-h-9 px-2">
             Más filtros{activeExtra ? ` (${activeExtra})` : ''}
           </button>
@@ -179,16 +189,46 @@ export function ExploreClient({ cities, defaultCityId, radii, defaultRadius, myI
 
       {error && <Alert>{error}</Alert>}
 
+      {!!boosted.length && (
+        <section aria-label="Destacados" className="flex flex-col gap-3">
+          <h2 className="kicker">Destacados</h2>
+          <ul className="flex gap-4 overflow-x-auto pb-1">
+            {boosted.map((r) => (
+              <li key={r.profile_id} className="w-36 shrink-0">
+                <Link href={`/app/perfil/${r.profile_id}`} className="group flex flex-col gap-2">
+                  <div className="relative aspect-[3/4] overflow-hidden bg-ink-900 ring-1 ring-brand-500">
+                    {r.photoUrl
+                      // eslint-disable-next-line @next/next/no-img-element
+                      ? <img src={r.photoUrl} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                      : <span aria-hidden="true" className="flex h-full items-center justify-center font-display text-6xl italic text-brand-500/60">{r.display_name.slice(0, 1)}</span>}
+                  </div>
+                  <p className="font-display text-lg leading-tight">{r.display_name}, <em>{r.age}</em></p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {view === 'map' && mode !== 'city' ? (
         <div className="relative h-[60dvh] min-h-[420px] overflow-hidden border border-ink-100 bg-[#eceae4] dark:border-ink-700 dark:bg-ink-800">
-          {mode !== 'locating' && <ZoneMap center={mapCenter} pins={pins} onSelect={setSelected} />}
+          {mode !== 'locating' && <ZoneMap center={mapCenter} pins={pins} onSelect={(id) => { setGroup(null); setSelected(id); }} onSelectGroup={(ids) => { setSelected(null); setGroup(ids); }} />}
           <p className="absolute left-3 top-3 bg-ink-900/90 px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-brand-300">Zonas aproximadas de ~5 km</p>
-          {current && (
+          {current && !group && (
             <div className="absolute inset-x-3 bottom-3"><ResultCard r={current} /></div>
+          )}
+          {group && (
+            <div className="absolute inset-x-3 bottom-3 flex max-h-[60%] flex-col gap-2 overflow-y-auto">
+              <div className="flex items-center justify-between bg-ink-900 px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] text-brand-300">
+                {group.length} personas en esta zona
+                <button type="button" onClick={() => setGroup(null)} className="text-brand-300" aria-label="Cerrar">✕</button>
+              </div>
+              {visible.filter((r) => group.includes(r.profile_id)).map((r) => <ResultCard key={r.profile_id} r={r} />)}
+            </div>
           )}
         </div>
       ) : (
-        <ResultList results={results} loading={loading || mode === 'locating'} />
+        <ResultList results={visible} loading={loading || mode === 'locating'} />
       )}
       {view === 'map' && mode === 'city' && <p className="muted text-sm">El mapa necesita tu ubicación. Mientras tanto te mostramos el listado de tu ciudad.</p>}
     </div>
@@ -202,6 +242,7 @@ function ResultCard({ r }: { r: Result }) {
       <div className="min-w-0 flex-1">
         <p className="kicker">{profileMeta(r)}</p>
         <p className="truncate font-display text-2xl">{r.display_name}, {r.age}</p>
+        {r.verified && <VerifiedBadge />}
         <p className="muted text-sm">{r.distance_km != null ? formatApproxDistance(r.distance_km) : r.city_name}</p>
         <AvailabilityBadge status={r.availability} />
       </div>
@@ -236,7 +277,7 @@ function ResultList({ results, loading }: { results: Result[]; loading: boolean 
             </div>
             <div className="border-t border-ink-900 pt-2 dark:border-brand-500/60">
               <p className="kicker">{profileMeta(r)}</p>
-              <p className="font-display text-2xl">{r.display_name}, <em>{r.age}</em></p>
+              <p className="flex items-center gap-2 font-display text-2xl">{r.display_name}, <em>{r.age}</em>{r.verified && <VerifiedBadge compact />}</p>
               <p className="muted text-sm">{r.distance_km != null ? formatApproxDistance(r.distance_km) : r.city_name}</p>
               <AvailabilityBadge status={r.availability} />
             </div>

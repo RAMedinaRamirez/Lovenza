@@ -9,10 +9,12 @@ export type MapPin = { id: string; lat: number; lng: number; label: string; phot
  * Mapa con marcadores circulares en ZONAS APROXIMADAS (el servidor solo entrega puntos dentro de celdas de ~5 km).
  * Dibuja un círculo de ~2,5 km alrededor de cada punto para dejar claro que no es una posición exacta.
  */
-export function ZoneMap({ center, pins, onSelect, className = '' }: {
+export function ZoneMap({ center, pins, onSelect, onSelectGroup, className = '' }: {
   center: { lat: number; lng: number; zoom: number };
   pins: MapPin[];
   onSelect?: (id: string) => void;
+  /** Varias personas en la misma zona: se agrupan en un solo marcador con el número. */
+  onSelectGroup?: (ids: string[]) => void;
   className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -21,6 +23,8 @@ export function ZoneMap({ center, pins, onSelect, className = '' }: {
   const lib = useRef<typeof import('maplibre-gl') | null>(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+  const onGroupRef = useRef(onSelectGroup);
+  onGroupRef.current = onSelectGroup;
   const pinsRef = useRef(pins);
   pinsRef.current = pins;
 
@@ -58,7 +62,9 @@ export function ZoneMap({ center, pins, onSelect, className = '' }: {
     const pins = pinsRef.current;
     for (const m of markers.current) m.remove();
     markers.current = [];
-    for (const p of pins) markers.current.push(makeMarker(maplibre, map, p));
+    for (const g of groupPins(pins)) {
+      markers.current.push(g.length === 1 ? makeMarker(maplibre, map, g[0]) : makeCluster(maplibre, map, g));
+    }
     if (!map.isStyleLoaded()) return;
 
     const zones = { type: 'FeatureCollection' as const, features: pins.map((p) => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'Polygon' as const, coordinates: [circle(p.lng, p.lat, 2.5)] } })) };
@@ -66,8 +72,8 @@ export function ZoneMap({ center, pins, onSelect, className = '' }: {
     if (src) src.setData(zones);
     else {
       map.addSource('zones', { type: 'geojson', data: zones });
-      map.addLayer({ id: 'zones-fill', type: 'fill', source: 'zones', paint: { 'fill-color': '#C8325F', 'fill-opacity': 0.08 } });
-      map.addLayer({ id: 'zones-line', type: 'line', source: 'zones', paint: { 'line-color': '#C8325F', 'line-opacity': 0.35, 'line-dasharray': [2, 2] } });
+      map.addLayer({ id: 'zones-fill', type: 'fill', source: 'zones', paint: { 'fill-color': '#C9A24A', 'fill-opacity': 0.08 } });
+      map.addLayer({ id: 'zones-line', type: 'line', source: 'zones', paint: { 'line-color': '#8A6A1F', 'line-opacity': 0.45, 'line-dasharray': [2, 2] } });
     }
   }
 
@@ -76,13 +82,25 @@ export function ZoneMap({ center, pins, onSelect, className = '' }: {
       const el = document.createElement('button');
       el.type = 'button';
       el.setAttribute('aria-label', `Ver ${p.label}`);
-      const ring = p.status === 'available_now' ? '#1FA971' : p.status === 'available_soon' ? '#E8A33D' : '#ffffff';
-      el.style.cssText = `width:${p.selected ? 56 : 48}px;height:${p.selected ? 56 : 48}px;border-radius:50%;border:3px solid ${ring};background:#C8325F center/cover no-repeat;color:#fff;font:700 18px Inter,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;`;
+      const ring = p.status === 'available_now' ? '#1FA971' : p.status === 'available_soon' ? '#C9A24A' : '#ffffff';
+      el.style.cssText = `width:${p.selected ? 56 : 48}px;height:${p.selected ? 56 : 48}px;border-radius:50%;border:3px solid ${ring};background:#0c0c0b center/cover no-repeat;color:#e3c98b;font:italic 400 20px 'Bodoni Moda',Georgia,serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;`;
       if (p.photoUrl) el.style.backgroundImage = `url("${p.photoUrl.replace(/"/g, '')}")`;
       else el.textContent = p.label.slice(0, 1).toUpperCase();
       el.addEventListener('click', () => onSelectRef.current?.(p.id));
       return new maplibre.Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(map);
     }
+  }
+
+  function makeCluster(maplibre: typeof import('maplibre-gl'), map: import('maplibre-gl').Map, g: MapPin[]) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.setAttribute('aria-label', `${g.length} personas en esta zona: ${g.map((p) => p.label).join(', ')}`);
+    el.style.cssText = 'width:54px;height:54px;border-radius:50%;border:2px solid #C9A24A;background:#0c0c0b;color:#e3c98b;font:600 18px Inter,sans-serif;box-shadow:0 0 0 6px rgba(201,162,74,.25),0 4px 14px rgba(0,0,0,.3);cursor:pointer;';
+    el.textContent = String(g.length);
+    el.addEventListener('click', () => onGroupRef.current?.(g.map((p) => p.id)));
+    const lat = g.reduce((a, p) => a + p.lat, 0) / g.length;
+    const lng = g.reduce((a, p) => a + p.lng, 0) / g.length;
+    return new maplibre.Marker({ element: el }).setLngLat([lng, lat]).addTo(map);
   }
 
   return <div ref={box} className={`h-full w-full ${className}`} role="region" aria-label="Mapa de zonas aproximadas" />;
@@ -98,6 +116,16 @@ async function resolveStyle(): Promise<string | import('maplibre-gl').StyleSpeci
     if (res.ok) return env.mapStyleUrl;
   } catch {}
   return { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef0ec' } }] };
+}
+
+/** Agrupa marcadores a menos de ~1,5 km (evita pines superpuestos en la misma zona). */
+function groupPins(pins: MapPin[]): MapPin[][] {
+  const groups: MapPin[][] = [];
+  for (const p of pins) {
+    const g = groups.find((x) => Math.abs(x[0].lat - p.lat) < 0.014 && Math.abs(x[0].lng - p.lng) < 0.014);
+    if (g) g.push(p); else groups.push([p]);
+  }
+  return groups;
 }
 
 function circle(lng: number, lat: number, km: number, steps = 40): [number, number][] {

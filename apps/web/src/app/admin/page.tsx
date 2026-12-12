@@ -5,7 +5,7 @@ import { getMe } from '@/lib/me';
 type Stats = {
   users_total: number; approved: number; pending_review: number; by_gender: Record<string, number>;
   active_24h: number; new_7d: number; requests_7d: number; open_conversations: number; open_reports: number;
-  photos_pending: number; by_city: Record<string, number>; by_country: Record<string, number>;
+  photos_pending: number; selfies_pending: number; events_pending: number; events_upcoming: number; by_city: Record<string, number>; by_country: Record<string, number>;
 };
 
 export default async function AdminHome() {
@@ -17,12 +17,14 @@ export default async function AdminHome() {
   const todo = [
     { n: s.pending_review, label: 'perfiles por revisar', href: '/admin/perfiles' },
     { n: s.photos_pending, label: 'fotos por moderar', href: '/admin/fotos' },
+    { n: s.selfies_pending, label: 'selfies por verificar', href: '/admin/selfies' },
+    { n: s.events_pending, label: 'planes por revisar', href: '/admin/eventos' },
     { n: s.open_reports, label: 'reportes abiertos', href: '/admin/reportes' },
   ];
   const cards = [
     ['Usuarios (sin demo)', s.users_total], ['Perfiles aprobados', s.approved],
     ['Activos 24 h', s.active_24h], ['Nuevos 7 días', s.new_7d], ['Solicitudes 7 días', s.requests_7d],
-    ['Conversaciones abiertas', s.open_conversations],
+    ['Conversaciones abiertas', s.open_conversations], ['Planes próximos', s.events_upcoming],
   ] as const;
   const cities = Object.entries(s.by_city ?? {}).sort((a, b) => b[1] - a[1]);
   const genders = Object.entries(s.by_gender ?? {}).sort((a, b) => b[1] - a[1]);
@@ -30,7 +32,7 @@ export default async function AdminHome() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="font-display text-3xl">Resumen</h1>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {todo.map((t) => (
           <Link key={t.href} href={t.href} className={`card p-4 ${t.n ? 'border-brand-500' : ''}`}>
             <div className="font-display text-4xl">{t.n}</div>

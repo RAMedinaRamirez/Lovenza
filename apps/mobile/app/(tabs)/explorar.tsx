@@ -109,7 +109,8 @@ export default function Explore() {
               <Avatar name={r.display_name} uri={photos[r.primary_photo_path ?? '']} ring={availabilityColor(r.availability)} />
               <View style={{ flex: 1 }}>
                 <Text style={s.kicker}>{genderLabel(r.gender)}</Text>
-                <Text style={{ fontSize: 20, fontFamily: 'serif', color: colors.ink }}>{r.display_name}, {r.age}{r.is_boosted ? '  ★' : ''}</Text>
+                <Text style={{ fontSize: 20, fontFamily: 'serif', color: colors.ink }}>{r.display_name}, {r.age}</Text>
+                {r.is_boosted && <Text style={[s.kicker, { color: colors.gold }]}>★ Destacado</Text>}
                 <Text style={s.muted}>{formatApproxDistance(r.distance_km)}{r.city_name ? ` · ${r.city_name}` : ''}</Text>
                 <Text style={{ color: availabilityColor(r.availability), fontWeight: '600', fontSize: 13 }}>{availabilityLabel(r.availability)}</Text>
               </View>

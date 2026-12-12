@@ -83,6 +83,7 @@ export const messageSchema = z.object({
 export const reportSchema = z.object({
   target_user_id: z.string().uuid(),
   message_id: z.string().uuid().optional(),
+  event_id: z.string().uuid().optional(),
   reason: z.enum(['spam', 'harassment', 'threat', 'fake_profile', 'underage', 'inappropriate_content', 'scam', 'other']),
   details: z.string().max(1000).optional(),
 });

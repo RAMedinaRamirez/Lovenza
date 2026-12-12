@@ -5,6 +5,7 @@ import type { ProfileCard } from '@lovenza/types';
 import { errorMessage, genderLabel, lookingForLabel, orientationLabel } from '@lovenza/utils';
 import { signPhotos, supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
+import { colors } from '@/lib/theme';
 import { availabilityColor, availabilityLabel, Button, ErrorText, Loading, s } from '@/components/ui';
 
 export default function Profile() {
@@ -39,6 +40,9 @@ export default function Profile() {
       </ScrollView>
       <Text style={s.kicker}>{[genderLabel(card.gender), card.pronouns, card.orientation ? orientationLabel(card.orientation) : null].filter(Boolean).join(' · ')}</Text>
       <Text style={s.h1}>{card.display_name}, {card.age}</Text>
+      {(card.selfie_verified || card.is_boosted) && (
+        <Text style={[s.kicker, { color: colors.gold }]}>{[card.selfie_verified ? '✓ Verificado con selfie' : null, card.is_boosted ? '★ Destacado' : null].filter(Boolean).join('   ')}</Text>
+      )}
       <Text style={s.muted}>{card.city ?? ''}{card.last_active_at === 'online' ? ' · En línea' : card.last_active_at === 'today' ? ' · Activo hoy' : ''}</Text>
       {card.availability && <Text style={{ color: availabilityColor(card.availability), fontWeight: '700' }}>{availabilityLabel(card.availability)}</Text>}
       {!!card.bio && <Text style={{ fontSize: 16, lineHeight: 22 }}>{card.bio}</Text>}
